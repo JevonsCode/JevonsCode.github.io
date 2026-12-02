@@ -1,868 +1,2570 @@
-/** fuli-avatar v0.5.0. Pure, dependency-free, deterministic SVG generator. */
+/** fuli-avatar v1.0.0. Pure, dependency-free, deterministic 2+4-A flat-chibi SVG generator with Cyberpunk, Robots, Regions & Animations. */
 /* Generated from src/ by npm run build; do not edit. */
-/** Render version 3, kept verbatim so stored v3 identities still draw identically. Do not change output. */
-const V3_VERSION = '3';
-const V3_PALETTES = [
- {name:'苔原绿',bg:'#E3E9E2',shirt:'#345B3C',accent:'#D77632',hair:'#192D3C'},
- {name:'海盐蓝',bg:'#DEE8EC',shirt:'#3B7685',accent:'#E8B75B',hair:'#263B4B'},
- {name:'莓果紫',bg:'#EAE2E8',shirt:'#75516A',accent:'#D7976C',hair:'#403A49'},
- {name:'暖麦黄',bg:'#F0E9D7',shirt:'#BC8C38',accent:'#47766B',hair:'#594536'},
- {name:'赤陶橙',bg:'#EEDFD6',shirt:'#B86446',accent:'#59786F',hair:'#483B35'},
- {name:'雾松灰',bg:'#D6DFDA',shirt:'#566C69',accent:'#C7A45A',hair:'#F0F0E8'},
-];
-const V3_OPTIONS = Object.freeze({palette:6,skin:5,hair:10,eyes:8,mouth:6,outfit:10,accessory:11,decoration:3});
-const V3_COMBINATIONS=Object.values(V3_OPTIONS).reduce((a,b)=>a*b,1);
-const V3_SKINS=['#FFE8CF','#F4D2AD','#DDB18B','#BA8768','#8E604C'];
-const V3_INK='#1D3040';
-function v3Rng(seed){let h=2166136261;for(const c of `${V3_VERSION}:${seed}`){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
-function getTraitsV3(seed='fuli',overrides={}){const random=v3Rng(String(seed));return Object.fromEntries(Object.entries(V3_OPTIONS).map(([key,count])=>{const value=overrides[key],sample=Math.floor(random()*count);return[key,Number.isInteger(value)&&value>=0&&value<count?value:sample];}));}
-function createAvatarV3(seed='fuli',config={}){
- const t=getTraitsV3(seed,config.traits);const p=V3_PALETTES[t.palette],skin=V3_SKINS[t.skin];const size=Number.isInteger(config.size)&&config.size>=16&&config.size<=4096?config.size:256;
- const path=(d,fill='none',width=5)=>`<path d="${d}" fill="${fill}" stroke="${V3_INK}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
- const circle=(x,y,r,fill,stroke=V3_INK,w=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`;
- // Shared ear anchors: left (57, 132), right (197, 132).
- const hair=[
- 'M53 139Q33 106 56 69Q72 38 111 32Q170 18 197 62Q217 93 203 135L184 156L72 159Z',
- 'M51 139Q33 109 48 84L40 64L58 72Q75 37 108 36Q143 21 173 38Q189 45 205 36L201 54Q219 61 216 83L205 81Q215 111 200 140Z',
- 'M61 173Q32 166 36 127Q30 89 57 59Q90 20 142 29Q196 28 209 77Q216 104 210 134Q229 168 186 177Z',
- 'M51 140Q34 112 47 91Q32 73 55 62Q51 41 78 43Q84 22 108 34Q128 17 148 34Q174 23 183 45Q209 39 210 63Q229 81 207 106L203 139Z',
- 'M51 140Q35 94 60 61Q86 27 130 29Q179 25 201 65Q218 93 202 140Z',
- 'M52 139Q36 100 59 68Q69 45 101 37L92 31Q128 12 154 30Q186 29 199 58Q215 73 208 103L201 139Z',
- 'M51 137Q37 110 46 88L36 90Q43 59 69 54L63 43Q101 44 114 28Q136 38 157 26L160 38Q191 50 208 39Q210 55 197 63Q226 81 213 101L204 94L201 138Z',
- 'M52 139Q34 105 52 72L43 60L63 63Q85 34 118 36Q143 21 173 36Q191 46 211 40L201 59Q220 81 204 137Z'];
- let out=`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 256 256" role="img" aria-label="Generated FULI avatar"><rect width="256" height="256" rx="${config.rounded===false?0:36}" fill="${config.transparent?'none':p.bg}"/>`;
- if(t.decoration===1)out+='<g fill="'+p.accent+'" opacity=".35"><circle cx="37" cy="151" r="5"/><circle cx="215" cy="48" r="7"/></g>';
- if(t.decoration===2)out+=`<path d="M29 74h12m-6-6v12M211 157h12m-6-6v12" stroke="${p.accent}" stroke-width="4" stroke-linecap="round"/>`;
- hair.push('M42 143Q23 137 30 118Q18 105 29 89Q20 72 36 61Q30 42 49 38Q54 20 73 25Q87 8 104 20Q122 7 138 20Q155 8 169 24Q191 17 199 37Q221 38 219 58Q238 70 227 88Q239 105 225 120Q229 142 209 147L187 167L69 166Z',
- 'M44 141Q27 126 40 109Q26 91 42 77Q34 57 55 52Q54 31 77 34Q89 15 109 29Q126 12 143 27Q165 14 178 35Q200 30 204 52Q224 57 215 77Q231 93 215 109Q226 129 206 144Z');
- // One shared transform keeps every wearable attached while giving the portrait breathing room.
- out+='<g data-part="portrait" transform="translate(20.48 22) scale(.84)">';
- // Both hair layers are filled AND edged with the selected hair color. There is no dark scalp base.
- const hairPath=d=>`<path d="${d}" fill="${p.hair}" stroke="${p.hair}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`;
- out+='<g data-part="hair-back">'+hairPath(hair[t.hair])+'</g>';
- // Neck first, then garments with a real neckline cutout, then the overlapping face.
- out+='<g data-part="neck">'+path('M111 163L110 186Q127 204 148 186L147 162Z',skin,4.5)+'</g>';
- const cream='#F6EBDD';
- const body='M108 184L92 187Q59 193 55 223L55 235Q128 240 201 235L201 223Q197 193 164 187L148 184Q128 204 108 184Z';
- out+='<g data-part="outfit" data-style="'+t.outfit+'">'+path(body,p.shirt,5);
- if(t.outfit===0){ // Crewneck with sewn-on pocket.
-  out+=path('M106 185Q128 209 150 185','none',3.5)+path('M160 207H181V220Q170 226 160 220Z','none',2.8);
- }else if(t.outfit===1){ // Open work jacket over a light tee; lapels share the shoulder seam.
-  out+=path('M109 185Q128 203 147 185L151 237H105Z',cream,3.5);
-  out+=path('M100 185L88 196L103 202L94 215L108 237L115 191Z',p.shirt,3.5);
-  out+=path('M156 185L168 196L153 202L162 215L148 237L141 191Z',p.shirt,3.5);
-  out+=path('M68 211H86M170 211H188','none',2.5);
- }else if(t.outfit===2){ // Button cardigan; no unexplained vertical blocks.
-  out+=path('M108 184Q128 201 148 184L128 210Z',cream,3);
-  out+=path('M108 185L128 210L148 185M128 210V237','none',3.5);
-  out+=circle(132,217,1.7,cream,V3_INK,1)+circle(132,228,1.7,cream,V3_INK,1);
- }else if(t.outfit===3){ // Breton tee stripes stay within the garment silhouette.
-  out+=path('M106 185Q128 209 150 185','none',3.5);
-  out+=path('M67 208H189M62 220H194M60 232H196', 'none',4).replace(`stroke="${V3_INK}"`,`stroke="${cream}"`);
- }else if(t.outfit===4){ // Hoodie: two soft hood folds, a V opening, and paired drawstrings.
-  out+=path('M108 184L96 188Q98 202 112 207L128 199L144 207Q158 202 160 188L148 184Q128 203 108 184Z',p.shirt,3.5);
-  out+=path('M112 207V220M144 207V220','none',2.6);
-  out+=circle(112,220,1.8,cream,V3_INK,1)+circle(144,220,1.8,cream,V3_INK,1);
-  out+=path('M111 225L105 234H151L145 225','none',2.5);
- }else if(t.outfit===5){ // Oxford shirt, folded collar and center placket.
-  out+=path('M108 184L99 191L115 204L127 194L139 204L157 191L148 184Q128 201 108 184Z',cream,3);
-  out+=path('M127 196V237','none',2.5);
-  out+=circle(133,212,1.6,cream,V3_INK,1)+circle(133,224,1.6,cream,V3_INK,1);
- }else if(t.outfit===6){ // Dungarees over a tee, straps meet the bib rather than the neck.
-  out+=path('M106 185Q128 209 150 185','none',3);
-  out+=path('M91 188L99 187L104 209H153L158 187L166 190L163 237H94Z',p.accent,3.5);
-  out+=circle(104,210,2.5,cream,V3_INK,1.5)+circle(153,210,2.5,cream,V3_INK,1.5);
-  out+=path('M116 217H141V227Q129 231 116 227Z','none',2.5);
- }else if(t.outfit===7){ // Soft high-neck knit with a distinct folded collar.
-  out+=path('M108 183Q128 193 148 183L151 196Q128 205 105 196Z',p.shirt,3.5);
-  out+=path('M113 190V196M123 193V199M133 193V199M143 190V196M72 216V233M184 216V233','none',2);
- }else if(t.outfit===8){ // Rugby polo, contrasting yoke and a compact collar.
-  out+=path('M65 207H191M61 216H195','none',5).replace(`stroke="${V3_INK}"`,`stroke="${cream}"`);
-  out+=path('M108 184L101 191L117 201L128 193L140 201L155 191L148 184Q128 201 108 184Z',cream,3);
-  out+=path('M128 196V207','none',2.5);
- }else{ // Raglan sweatshirt with coherent sleeve seams and ribbed hem.
-  out+=path('M106 185Q128 209 150 185M96 189L76 218M160 189L180 218M59 230Q128 235 197 230','none',3);
-  out+=path('M117 201L128 211L139 201','none',2.5);
- }
- out+='</g>';
- // The upper skull is fill-only: a hidden dark outline would peek through light fringes.
- out+='<g data-part="face">'+path('M68 93Q88 65 129 65Q168 65 185 92L191 118Q201 109 209 121Q218 142 194 147Q187 174 156 181Q119 191 88 173Q74 165 68 147Q48 155 43 137Q37 119 52 115Q59 114 65 121Z',skin,0)+path('M207 119Q218 142 194 147Q187 174 156 181Q119 191 88 173Q74 165 68 147Q48 155 43 137Q39 126 45 121','none',5.5)+'</g>';
- const fringe=[
- 'M50 119Q39 89 64 62Q101 25 147 35Q183 39 193 76L190 112Q185 84 169 65Q141 97 92 97Q81 98 78 111L70 126L65 121Q57 113 50 119Z',
- 'M49 119Q41 87 66 63Q99 34 145 37Q183 36 195 69L195 112Q184 88 168 77Q149 91 123 85Q131 81 135 77Q111 88 95 79Q86 101 76 107L70 126L64 120Q57 114 49 119Z',
- 'M47 121Q35 93 61 60Q95 28 141 32Q182 32 198 73L197 115Q188 86 172 65Q144 94 95 96Q90 112 78 126L68 121Q56 111 47 121Z',
- 'M49 120Q40 88 66 66Q102 36 145 40Q181 38 196 74L196 114L183 98Q164 105 152 88Q136 108 117 91Q99 110 83 101L72 124L65 120Q58 115 49 120Z',
- 'M48 119Q39 86 67 61Q102 31 148 36Q185 40 197 76L194 119L180 112L175 84Q128 94 83 86L76 121L68 124Q56 113 48 119Z',
- 'M49 119Q42 89 67 64Q103 33 150 35Q185 40 196 76L194 116L182 103Q180 76 160 61Q142 57 125 70Q107 83 82 87L73 122L65 121Q57 114 49 119Z',
- 'M49 120Q39 86 68 62Q99 34 151 36Q185 41 197 76L194 119L181 109Q181 89 171 80L171 97Q148 88 143 65Q128 70 132 96Q110 92 105 77Q104 95 85 108L72 125L64 120Q57 114 49 120Z',
- 'M48 120Q40 88 66 65Q103 35 149 38Q183 40 197 77L194 118L183 104Q181 84 166 73Q146 91 125 82Q108 104 82 100L73 124L64 120Q57 114 48 120Z'];
- fringe.push('M42 119Q31 86 57 61Q96 30 149 35Q194 37 211 78L208 120Q194 111 184 125L176 99Q158 108 143 97Q126 110 110 99Q94 110 81 101L71 124Q57 110 42 119Z',
- 'M43 121Q34 89 59 63Q97 32 148 37Q191 40 208 78L205 122L188 115L180 98Q168 111 155 98Q142 111 129 98Q116 113 103 100Q90 112 79 105L69 124Q55 113 43 121Z');
- out+='<g data-part="hair-front">'+hairPath(fringe[t.hair])+'</g>';
- if(t.hair===8||t.hair===9)out+=path('M52 79Q47 70 56 65M81 47Q90 39 97 46M121 34Q131 28 137 36M173 49Q184 45 188 56M202 84Q210 89 204 97','none',2.5).replace(`stroke="${V3_INK}"`,'stroke="#ffffff" opacity=".12"');
- // Ear cushions remain at the shared anchors. Only the upper headband expands for fuller hair.
- if(t.accessory===2){const full=t.hair>=8,left=full?27:43,right=full?229:213,top=full?3:19;
-  const arch=`M48 127Q${left} 113 ${left} 94Q${left} ${top} 128 ${top}Q${right} ${top} ${right} 94Q${right} 113 208 127`;
-  out+='<g data-part="headphone-band">'+path(arch,'none',10)+path(arch,'none',4).replace(`stroke="${V3_INK}"`,`stroke="${p.accent}"`)+'</g>';
- }
- const eyes=[`<ellipse cx="105" cy="129" rx="8" ry="11" fill="${V3_INK}"/><ellipse cx="157" cy="125" rx="8" ry="11" fill="${V3_INK}"/>`,path('M95 130Q103 119 111 130M149 130Q157 119 165 130','none',5),path('M96 129H110','none',5)+`<ellipse cx="157" cy="125" rx="8" ry="11" fill="${V3_INK}"/>`,`<ellipse cx="103" cy="129" rx="6" ry="9" fill="${V3_INK}"/><ellipse cx="157" cy="129" rx="6" ry="9" fill="${V3_INK}"/>`,path('M94 124L103 130L112 124M148 124L157 130L166 124','none',5),circle(103,128,7,V3_INK,V3_INK,1)+circle(157,128,7,V3_INK,V3_INK,1)+circle(105,126,2,'white','none',0)+circle(159,126,2,'white','none',0)];
- eyes.push(path('M95 127Q104 137 113 127M149 124Q157 134 165 124','none',4),path('M97 124L104 128L98 132','none',4)+`<ellipse cx="157" cy="125" rx="7" ry="10" fill="${V3_INK}"/>`);
- // Glasses cover the eye area; avoid eyebrows or pupils poking through star/cat-eye points.
- if(t.accessory<8)out+=path('M96 111Q103 107 111 110M150 107Q157 102 164 106','none',4)+eyes[t.eyes];
- out+=path('M130 137Q126 143 132 144','none',3);
- out+=['M118 153Q132 164 146 150','M119 153Q130 157 142 151','M123 152Q130 164 137 152Z','M122 154H139','M119 151Q132 170 146 149Z','M127 153Q128 146 135 148Q141 153 136 159Q129 162 127 153Z'].map((d,i)=>i===t.mouth?path(d,i===2||i===4||i===5?V3_INK:'none',4):'').join('');
- out+=`<ellipse cx="87" cy="146" rx="9" ry="4" fill="#DC8F79" opacity=".30"/><ellipse cx="174" cy="146" rx="9" ry="4" fill="#DC8F79" opacity=".30"/>`;
- const accessories=['',
- circle(105,129,19,'none',V3_INK,4)+circle(157,125,19,'none',V3_INK,4)+path('M124 127Q131 121 138 125M85 126L69 121M176 121L190 117','none',4),
- `<g><rect x="36" y="111" width="25" height="42" rx="11" fill="${V3_INK}"/><rect x="39" y="114" width="16" height="36" rx="8" fill="${p.accent}"/><path d="M43 120v22" stroke="#FFF5DF" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><rect x="55" y="118" width="7" height="28" rx="3.5" fill="${V3_INK}"/><rect x="195" y="111" width="25" height="42" rx="11" fill="${V3_INK}"/><rect x="201" y="114" width="16" height="36" rx="8" fill="${p.accent}"/><path d="M212 120v22" stroke="#FFF5DF" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><rect x="194" y="118" width="7" height="28" rx="3.5" fill="${V3_INK}"/><path d="M209 151Q209 167 178 165" fill="none" stroke="${V3_INK}" stroke-width="4" stroke-linecap="round"/><rect x="166" y="161" width="15" height="8" rx="4" fill="${V3_INK}"/></g>`,
- `<g data-part="perched-hat" transform="translate(0 ${-[0,0,3,5,0,4,5,0,14,9][t.hair]}) rotate(-25 80 58)">`+
- path('M53 54V39Q53 18 76 18Q99 18 99 39V54Z','#27323A',3.5)+
- path('M53 46Q76 52 99 46V55Q76 61 53 55Z','#46535A',2)+
- `<ellipse cx="76" cy="57" rx="38" ry="8" fill="#27323A" stroke="${V3_INK}" stroke-width="3.5"/>`+
- path('M58 29Q66 21 77 23','none',2).replace(`stroke="${V3_INK}"`,'stroke="#677178"')+`</g>`,
- `<g transform="rotate(-8 128 73)">`+path('M51 76Q51 31 120 28Q181 25 199 73L198 90L51 94Z',p.accent,5)+path('M50 76Q122 64 199 74L198 94Q121 83 51 96Z',p.accent,5)+path('M69 78V89M86 76V87M104 74V86M122 74V85M140 74V85M158 75V86M177 77V88','none',2)+`<rect x="146" y="76" width="21" height="14" rx="3" fill="#F7E9D2"/>`+path('M152 86L157 80L162 86','none',2)+`</g>`,
- `<g transform="rotate(24 182 99)"><rect x="167" y="93" width="29" height="10" rx="5" fill="${p.accent}" stroke="${V3_INK}" stroke-width="2.5"/><path d="M174 98h14" stroke="#FFF4D8" stroke-width="2" stroke-linecap="round"/></g>`,
- circle(200,146,3,'#F5D381',V3_INK,1.5)+`<ellipse cx="201" cy="156" rx="7" ry="9" fill="none" stroke="${V3_INK}" stroke-width="5"/><ellipse cx="201" cy="156" rx="7" ry="9" fill="none" stroke="#D5A94D" stroke-width="3"/><path d="M197 151Q194 155 197 160" fill="none" stroke="#FCE3A0" stroke-width="1.5" stroke-linecap="round"/>`];
- // Sunglasses belong to the same small-accessories selector as the chain and hats.
- const lens='#20303C',shine='#A4C5C2';
- const arms=path('M84 124L69 119M176 121L192 116M121 126Q130 120 139 124','none',3.5);
- const sunglasses=[
-  arms+path('M85 117Q102 112 121 117L119 132Q115 142 101 140Q89 139 87 130Z',lens,3)+path('M139 114Q157 109 175 114L174 128Q171 139 157 137Q143 136 141 128Z',lens,3)+path('M94 121L104 119M149 118L159 116','none',2.5).replace(`stroke="${V3_INK}"`,`stroke="${shine}"`),
-  arms+path('M103 109L109 120L122 121L113 130L115 143L103 137L91 143L94 130L84 121L97 120Z',lens,3)+path('M156 106L162 117L175 118L166 127L168 140L156 134L144 140L147 127L137 118L150 117Z',lens,3)+path('M98 123L103 120M151 120L156 117','none',2).replace(`stroke="${V3_INK}"`,`stroke="${shine}"`),
-  arms+path('M82 114L121 118Q125 136 108 141Q93 144 88 128Z',lens,3)+path('M137 117L178 109L174 125Q172 138 157 139Q140 139 137 117Z',lens,3)+path('M92 119L102 121M150 121L161 118','none',2.5).replace(`stroke="${V3_INK}"`,`stroke="${shine}"`)
- ];
- if(t.accessory<7)out+=accessories[t.accessory];
- if(t.accessory===7){
-  // One gold chain, no pendant and no independently randomized jewelry layer.
-  out+='<g data-part="gold-chain">';
-  const links=[[105,190,-20],[108,197,-35],[114,203,-55],[122,207,-75],[131,208,90],[140,206,70],[148,202,50],[154,196,30],[156,189,15]];
-  for(const [i,[x,y,angle]] of links.entries())out+=`<g transform="translate(${x} ${y}) rotate(${angle})"><ellipse rx="3" ry="4.8" fill="none" stroke="#765021" stroke-width="3.5"/><ellipse rx="3" ry="4.8" fill="none" stroke="#DDB453" stroke-width="2.3"/><path d="M-1.7-3Q-3-1-1.8 1" fill="none" stroke="#FFE6A1" stroke-width="1" stroke-linecap="round"/></g>`;
-  out+='</g>';
- }
- if(t.accessory>=8)out+='<g data-part="sunglasses">'+sunglasses[t.accessory-8]+'</g>';
- return out+'</g></svg>';
+// Deterministic PRNG, weighted sampler, colour helper, short hash & pure outlineless 2+4-A SVG primitives.
+
+function seededRng(ns,seed){
+ let h=2166136261;
+ const s=String(ns)+String(seed);
+ for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+ // Full Murmur3 finalizer avalanche so sequential seeds never cluster.
+ h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;
+ return ()=>{
+  h+=0x6D2B79F5;
+  let t=Math.imul(h^(h>>>15),1|h);
+  t^=t+Math.imul(t^(t>>>7),61|t);
+  return ((t^(t>>>14))>>>0)/4294967296;
+ };
 }
 
-// Shared v4 helpers. Every value written into SVG comes from built-in tables or finite numbers.
-// Seeded PRNG (FNV-1a into a mulberry32 stream). Each namespace draws independently, so
-// optional extras (eggs, names) never shift the trait draws of an existing seed.
-function seededRng(ns,seed){let h=2166136261;for(const c of `${ns}${seed}`){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
-const v4Rng=seed=>seededRng('4:',seed);
-// Mix two #RRGGBB colors; used to derive shade and highlight tones from curated base colors.
-function mix(a,b,k){const n=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const x=n(a),y=n(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('').toUpperCase();}
-const INK='#22303D';
-// Outline width scales up when the avatar is drawn small so the silhouette stays readable.
-function pen(lod){return lod===0?5.6:lod===1?4.6:4;}
-const shape=(d,fill,stroke=INK,w=4)=>`<path d="${d}" fill="${fill}"${stroke==='none'?'':` stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`}/>`;
-const line=(d,stroke,w,extra='')=>`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
-
-// Curated v4 tones sampled from the four built-in portraits: muted, warm, never candy.
-const V4_PALETTES=[
- {name:'苔原绿',bg:'#DCE3DA',shirt:'#3F6B4E',accent:'#C9773F'},
- {name:'赤陶橙',bg:'#E9DFD4',shirt:'#B5603F',accent:'#3F6B5E'},
- {name:'莓果紫',bg:'#E5DEE3',shirt:'#6E4F68',accent:'#D2A25C'},
- {name:'海盐蓝',bg:'#DBE4E8',shirt:'#3E6E80',accent:'#D39A55'},
- {name:'暖麦黄',bg:'#EDE6D6',shirt:'#B88D3E',accent:'#4D6E66'},
- {name:'雾松灰',bg:'#DEE2DF',shirt:'#55666A',accent:'#C58A5B'},
-];
-const V4_SKINS=['#FCE3CE','#F4D0B0','#E2B48E','#C08E6B','#8E6450'];
-const V4_HAIR=[
- {name:'墨蓝',base:'#25334A'},
- {name:'深棕',base:'#4A3428'},
- {name:'栗色',base:'#7B4A2E'},
- {name:'铜红',base:'#A65A35'},
- {name:'亚麻',base:'#C9A46A'},
- {name:'银灰',base:'#B7B8B4'},
-];
-
-// v4 hairstyles. Face spans x 68-188, skull top y 62, ears at x 58-68 / 188-198, y 118-146.
-// back: silhouette behind the head. fringe: front mass drawn over the face, outlined in ink.
-// strands: inner strand lines. shine: crown highlight. top: skull-hair top y (headphone band fit).
-// tufts: spikes drawn behind the back mass so they break the top silhouette.
-// locks: fringe strands drawn under the fringe so only their tips hang over the forehead.
-// The renderer scales the head 1.15x about the chin, so nothing may rise above y 27.
-const r1=n=>Math.round(n*10)/10;
-// Scalloped outline for curly hair: bumps along an ellipse arc, bulging by `push`.
-function scallop(cx,cy,rx,ry,from,to,n,push){
- const at=(a,k)=>[r1(cx+rx*k*Math.cos(a)),r1(cy+ry*k*Math.sin(a))];
- let d='',step=(to-from)/n;
- for(let i=0;i<=n;i++){const a=from+i*step,[x,y]=at(a,1);
-  if(i===0){d+=`${x} ${y}`;continue;}const [qx,qy]=at(a-step/2,push);d+=`Q${qx} ${qy} ${x} ${y}`;}
- return d;
+function shortHash(str){
+ let h=2166136261;
+ const s=String(str);
+ for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+ h^=h>>>15;
+ return (h>>>0).toString(36).slice(0,6);
 }
-const P=Math.PI;
-const curlTop=scallop(128,104,80,64,.9*P,2.1*P,11,1.15);
-// Inner forehead edge: small curls hanging over the brow line, right temple to left temple.
-const curlEdge='Q194 104 184 98Q178 106 170 98Q164 108 156 96Q146 106 140 94Q130 104 122 92Q114 104 104 94Q96 106 88 98Q80 108 74 100Q64 106 64 126';
-const BASE=[
- {name:'波波头',ears:false,
-  back:'M58 150C50 112 56 74 82 56C104 41 152 41 174 56C200 74 206 112 198 150Z',
-  fringe:'M60 158C50 118 56 76 82 57C106 41 150 41 174 57C200 76 206 118 196 158C190 161 184 158 182 152C184 132 186 112 180 96C168 104 156 104 148 94C138 106 120 108 110 96C100 104 86 104 76 98C70 114 72 134 74 152C72 158 66 161 60 158Z',
-  strands:'M110 96C112 80 118 68 128 60M148 94C146 80 140 70 130 62M66 120C64 134 66 146 68 154M190 120C192 134 190 146 188 154',
-  shine:'M84 66C96 57 112 52 126 52'},
- {name:'碎短发',ears:true,
-  back:'M62 132C54 104 58 74 76 60C80 48 94 42 104 46C112 36 128 34 138 42C150 36 166 42 170 52C186 56 198 74 196 96C200 110 198 122 194 132Z',
-  fringe:'M66 112C60 88 68 66 86 56C104 46 150 44 170 54C188 64 196 84 192 110C186 100 180 92 176 84C172 94 166 100 160 102C160 92 156 84 152 80C144 92 132 98 120 98C124 92 126 86 126 80C116 90 102 96 90 96C92 90 92 86 90 82C82 92 74 100 66 112Z',
-  strands:'M120 98C122 84 130 72 142 64M90 96C92 84 98 74 108 66M160 102C166 88 170 76 168 66',
-  shine:'M96 58C108 52 122 50 134 52'},
- {name:'侧分大波浪',ears:true,
-  back:'M60 138C50 108 54 76 76 58C98 40 156 38 180 56C202 74 206 108 196 138Z',
-  fringe:'M64 120C58 92 64 68 84 56C110 40 156 40 180 56C200 70 204 100 196 128C192 112 186 100 178 92C176 100 170 106 162 108C164 98 162 90 158 84C146 96 126 102 104 100C116 94 124 86 128 78C112 88 92 94 74 96C70 104 66 112 64 120Z',
-  strands:'M104 100C120 96 140 88 150 74M74 96C96 92 112 84 120 72M182 66C192 80 196 96 192 112',
-  shine:'M88 62C104 52 124 48 142 50'},
- {name:'中分长发',ears:false,
-  back:'M58 222C46 180 46 120 56 88C66 58 94 42 128 42C162 42 190 58 200 88C210 120 210 180 198 222Z',
-  fringe:'M58 206C50 160 52 106 66 76C80 54 104 44 128 44C152 44 176 54 190 76C204 106 206 160 198 206C192 204 186 196 184 180C186 140 186 108 176 88C162 98 146 94 132 70C130 66 126 66 124 70C110 94 94 98 80 88C70 108 70 140 72 180C70 196 64 204 58 206Z',
-  strands:'M76 122C74 150 76 178 68 198M180 122C182 150 180 178 188 198M124 72C112 88 98 92 86 86',
-  shine:'M92 58C104 51 114 48 122 48M136 48C148 50 158 54 166 60'},
- {name:'清爽短发',ears:true,
-  back:'M64 128C58 100 62 76 78 62C98 46 158 46 178 62C194 76 198 100 192 128Z',
-  fringe:'M66 114C62 90 70 70 86 60C108 48 150 48 170 60C186 70 194 90 190 114C186 104 182 96 176 90C150 96 112 94 84 88C76 96 70 104 66 114Z',
-  strands:'M110 92L118 76M138 94L144 78M162 92L165 80',
-  shine:'M92 62C110 54 134 52 150 54'},
- {name:'丸子头',ears:true,
-  back:'M64 128C58 100 62 76 78 62C98 46 158 46 178 62C194 76 198 100 192 128Z',
-  fringe:'M66 118C60 92 68 70 86 58C108 46 150 46 170 58C188 70 196 92 190 118C184 104 176 94 166 88C144 98 118 100 96 94C108 90 116 84 120 78C104 86 86 92 74 96C70 104 68 110 66 118Z',
-  strands:'M96 94C112 88 124 80 132 68M166 88C156 78 144 70 132 66',
-  shine:'M94 60C110 52 132 50 150 54',
-  bun:'M106 56C100 40 112 29 128 29C144 29 156 40 150 56Z', bunShine:'M116 40C120 35 126 33 133 34'},
- {name:'自然卷',ears:true,
-  back:`M58 134L52 84Q${curlTop.slice(curlTop.indexOf('Q')+1)}L204 134Z`,
-  fringe:`M64 126L52 84Q${curlTop.slice(curlTop.indexOf('Q')+1)}L194 126${curlEdge}Z`,
-  strands:'M86 70q6-6 12 0M118 54q6-6 12 0M150 58q6-6 12 0M174 80q6-6 12 0M70 92q6-6 12 0',
-  shine:'M100 52C112 44 128 42 140 44'},
- {name:'后梳飞机头',ears:true,
-  back:'M66 130C60 104 62 80 74 66C82 50 100 40 124 38C150 34 176 44 186 62C196 80 196 104 190 130Z',
-  fringe:'M68 112C64 90 70 72 82 62C92 46 112 34 136 32C160 30 182 42 188 62C194 80 192 98 188 112C184 100 178 92 170 86C154 74 130 70 108 76C94 80 80 90 74 100C70 104 68 108 68 112Z',
-  strands:'M100 70C114 54 136 44 160 46M118 74C130 60 150 54 172 60',
-  shine:'M96 52C110 42 126 37 142 37'},
-];
-// Spike from a base buried in the hair mass (x,y, half-width w) to a tip (tx,ty).
-const spike=([x,y,w,tx,ty])=>`M${x-w} ${y}Q${r1(x-w*.3)} ${r1(ty+(y-ty)*.4)} ${tx} ${ty}Q${r1(x+w*.5)} ${r1(ty+(y-ty)*.5)} ${x+w} ${y}Z`;
-const lock=([x,y,w,tx,ty])=>`M${x-w} ${y}Q${r1(x-w*.7)} ${r1((y+ty)/2)} ${tx} ${ty}Q${r1(x+w)} ${r1((y+ty)/2)} ${x+w} ${y}Z`;
-const SHAPES=[
- {top:44,tufts:[[118,58,8,122,30],[142,58,7,158,35],[100,62,6,90,42]],locks:[[122,94,6,120,112],[134,94,5,136,109]]},
- {top:38,tufts:[[112,52,8,104,30],[136,50,8,146,28],[160,58,7,176,40]],locks:[[110,82,5,104,98],[134,86,5,132,108]]},
- {top:44,tufts:[[116,56,8,110,32],[138,56,7,152,34]],locks:[[128,88,6,124,110],[146,84,5,152,96]]},
- {top:44,tufts:[[122,56,6,112,32],[134,56,6,146,34]],locks:[[122,64,4,114,96],[134,64,4,142,96]]},
- {top:50,tufts:[[108,64,7,100,40],[128,62,8,130,36],[150,64,7,162,42]],locks:[[112,86,5,108,96],[128,88,6,128,110],[146,86,5,152,96]]},
- {top:50,tufts:[[96,64,6,86,46],[162,64,6,172,46]],locks:[[126,90,6,124,110],[142,88,5,150,96]]},
- {top:36,tufts:[[112,48,6,106,28],[146,48,6,156,30]],locks:[[128,92,5,126,108]]},
- {top:32,tufts:[[128,46,7,146,28],[150,46,8,170,31],[176,56,6,190,42]],locks:[[132,66,5,122,94]]},
-];
-const V4_HAIRSTYLES=BASE.map((s,i)=>Object.freeze({...s,top:SHAPES[i].top,tufts:SHAPES[i].tufts.map(spike).join(''),locks:SHAPES[i].locks.map(lock).join('')}));
 
-// v4 head: ears, face, neck and features. Features use ink only; no outlines inside the face.
-const V4_FACE='M68 104C68 76 94 62 128 62C162 62 188 76 188 104L188 128C188 160 162 182 128 182C94 182 68 160 68 128Z';
-const V4_NECK='M110 166L110 196C120 204 136 204 146 196L146 166Z';
-function v4Ears(skin,lod,w){
- const ear=(d,inner)=>shape(d,skin,INK,w)+(lod===0?line(inner,mix(skin,'#9A5A44',.45),2.4):'');
- return ear('M72 118C62 112 54 118 56 130C58 142 64 148 74 146Z','M66 124C62 128 63 136 68 140')+
-  ear('M184 118C194 112 202 118 200 130C198 142 192 148 182 146Z','M190 124C194 128 193 136 188 140');
+function weighted(weights,u){
+ let total=0;
+ for(let i=0;i<weights.length;i++)total+=weights[i];
+ let acc=0;
+ const target=u*total;
+ for(let i=0;i<weights.length;i++){acc+=weights[i];if(target<acc)return i;}
+ return weights.length-1;
 }
-// Eyes sit at (106,130) and (150,130): large dark ovals like the built-ins, one catchlight
-// upper-right and a short upper-lid stroke. Only friendly expressions; no lidded or sleepy eyes.
-const EL=106,ER=150,EY=130;
-const oval=(x,rx,ry)=>`<ellipse cx="${x}" cy="${EY}" rx="${rx}" ry="${ry}" fill="${INK}"/>`;
-const glint=(x,lod,r,dy=4.5)=>lod===2?'':`<circle cx="${x+3.4}" cy="${EY-dy}" r="${r}" fill="#FFFFFF"/>`;
-const lid=x=>`M${x-9} ${EY-9}C${x-6} ${EY-15} ${x+4} ${EY-16} ${x+10} ${EY-11}`;
-const V4_EYES=[
- {name:'亮眼睛',draw:lod=>oval(EL,8.5,11)+oval(ER,8.5,11)+glint(EL,lod,lod===0?2.8:3.2)+glint(ER,lod,lod===0?2.8:3.2)+line(lid(EL)+lid(ER),INK,3.4)},
- {name:'笑眯眯',draw:()=>line(`M${EL-10} ${EY+3}C${EL-6} ${EY-9} ${EL+6} ${EY-9} ${EL+10} ${EY+3}M${ER-10} ${EY+3}C${ER-6} ${EY-9} ${ER+6} ${EY-9} ${ER+10} ${EY+3}`,INK,5.2)},
- {name:'圆眼睛',draw:lod=>oval(EL,9,9.5)+oval(ER,9,9.5)+glint(EL,lod,lod===0?3:3.4,3.5)+glint(ER,lod,lod===0?3:3.4,3.5)},
+
+function mix(a,b,k){
+ const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+ const [ar,ag,ab]=p(a),[br,bg,bb]=p(b);
+ const ch=(x,y)=>Math.round(x+(y-x)*k).toString(16).padStart(2,'0');
+ return '#'+ch(ar,br)+ch(ag,bg)+ch(ab,bb);
+}
+
+const fill=(d,color,extra='')=>`<path d="${d}" fill="${color}"${extra}/>`;
+const stroke=(d,color,w=2.4,extra='')=>`<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
+
+// 2+4-A Outlineless Flat-Chibi colour system, Cyberpunk neon-night palettes, Robot chassis & Region presets.
+
+const PALETTES=[
+ {name:'鼠尾草绿',bg:'#C6D5BF'},
+ {name:'暖陶珊瑚',bg:'#E3A387'},
+ {name:'雾霭灰蓝',bg:'#9EB5C8'},
+ {name:'杏仁暖沙',bg:'#F1D6AD'},
+ {name:'燕麦柔白',bg:'#E8E1D5'},
+ {name:'灰粉玫瑰',bg:'#E5C2C2'},
+ {name:'丁香雾紫',bg:'#CCC6DC'},
+ {name:'海盐薄荷',bg:'#BFDAD4'},
 ];
-const V4_BROWS=[
- {name:'柔和',d:'M96 108C101 104 108 103 114 105M142 105C148 103 155 104 160 108'},
- {name:'平直',d:'M96 106L114 104M142 104L160 106'},
- {name:'上扬',d:'M97 109C102 103 108 101 115 101M141 101C148 101 154 103 159 109'},
+
+// 8 Cyberpunk night backdrops paired with dual neon accents (used when `cyberpunk: true`).
+const CYBER_PALETTES=[
+ {name:'霓虹深靛',bg:'#151B2E',neon:'#36F3E2',neon2:'#FF4D9D'},
+ {name:'赛博暮紫',bg:'#211634',neon:'#FF54B0',neon2:'#47E8FF'},
+ {name:'矩阵暗青',bg:'#12242B',neon:'#46F5A8',neon2:'#3CE2FF'},
+ {name:'夜城碳蓝',bg:'#1A2036',neon:'#5EEAD4',neon2:'#FBBF24'},
+ {name:'合成波紫',bg:'#291836',neon:'#FF7A45',neon2:'#38BDF8'},
+ {name:'黑曜钛灰',bg:'#1B222C',neon:'#38E8FF',neon2:'#A78BFA'},
+ {name:'深潜荧光',bg:'#132630',neon:'#2DD4BF',neon2:'#F472B6'},
+ {name:'星骸暗紫',bg:'#1E1938',neon:'#C084FC',neon2:'#34D399'},
 ];
-// Every mouth smiles; flat, pursed and downturned shapes are excluded on purpose.
-const V4_MOUTHS=[
- {name:'微笑',draw:()=>line('M117 152C123 159 133 159 139 152',INK,4.2)},
- {name:'开心',draw:()=>shape('M115 150C120 151 136 151 141 150C140 160 134 165 128 165C122 165 116 160 115 150Z',INK,INK,3)+shape('M121 160C125 157 131 157 135 160C133 163 130 164 128 164C126 164 123 163 121 160Z','#D9786A','none')},
- {name:'坏笑',draw:()=>line('M117 153C123 158 132 158 139 150',INK,4.2)},
+
+// 6 warm, natural human skin tones.
+const SKINS=[
+ {name:'白皙瓷肌',base:'#FADEC4',shade:'#E6BE9C',nose:'#D6A480',mouth:'#864E3D',blush:'#F29B89'},
+ {name:'柔和粉白',base:'#F7D4BF',shade:'#E1B399',nose:'#D19A7F',mouth:'#854C40',blush:'#EE9388'},
+ {name:'自然暖杏',base:'#EEC29E',shade:'#D6A27A',nose:'#C28A62',mouth:'#784334',blush:'#E48876'},
+ {name:'阳光小麦',base:'#DFAA7E',shade:'#C48A5E',nose:'#B0754B',mouth:'#69392B',blush:'#D77A68'},
+ {name:'暖棕蜜糖',base:'#BE8963',shade:'#A06C48',nose:'#8C5938',mouth:'#552C20',blush:'#B66453'},
+ {name:'醇厚可可',base:'#8D5C40',shade:'#6F432B',nose:'#5C3520',mouth:'#3E1F16',blush:'#954A3D'},
 ];
-function v4Features(t,skin,lod,hideBrows){
- let s='';
- // Soft cheek warmth and a tiny nose hook, dropped at icon sizes.
- if(lod<2)s+=`<ellipse cx="92" cy="148" rx="9" ry="5" fill="#E88F7A" opacity=".26"/><ellipse cx="164" cy="148" rx="9" ry="5" fill="#E88F7A" opacity=".26"/>`;
- if(lod<2)s+=line('M129 136C127 140 127 142 131 143',mix(skin,'#7A4636',.55),2.8);
- if(!hideBrows)s+=line(V4_BROWS[t.brows].d,INK,lod===2?5:4.2);
- s+=V4_EYES[t.eyes].draw(lod)+V4_MOUTHS[t.mouth].draw(lod);
+
+// 6 rich iris colours (with cyber glow counterparts when cyberpunk=true).
+const EYE_COLORS=[
+ {name:'浓醇深棕',hex:'#3C2822',cyber:'#36F3E2'},
+ {name:'曜石炭黑',hex:'#262830',cyber:'#FF54B0'},
+ {name:'琥珀榛果',hex:'#5E3E29',cyber:'#FFB838'},
+ {name:'雾海深蓝',hex:'#334E68',cyber:'#47C8FF'},
+ {name:'苔原灰绿',hex:'#38574A',cyber:'#46F5A8'},
+ {name:'暖金蜜茶',hex:'#7A542E',cyber:'#C084FC'},
+];
+
+// 12 hair palettes (0-5 natural everyday ~96% in normal mode; 6-11 stylish/neon shades boosted in cyberpunk mode!).
+const HAIR_COLORS=[
+ {name:'自然柔黑',base:'#2D343C',shade:'#1E242B',hi:'#4B5663',brow:'#252B32'},
+ {name:'浓醇摩卡',base:'#4A3126',shade:'#342018',hi:'#6B4A3C',brow:'#3C261D'},
+ {name:'暖栗棕',base:'#644332',shade:'#4B3022',hi:'#875F4A',brow:'#523627'},
+ {name:'焦糖浅棕',base:'#8C6245',shade:'#6D4931',hi:'#AE805F',brow:'#704C34'},
+ {name:'亚麻暖金',base:'#CAA56C',shade:'#A7824B',hi:'#E3C490',brow:'#967442'},
+ {name:'复古铜红',base:'#9E523C',shade:'#7C3B28',hi:'#BE6F57',brow:'#7D3E2B'},
+ {name:'银霜灰白',base:'#C4CBD4',shade:'#9AA3AE',hi:'#E6EBF0',brow:'#7A838E'},
+ {name:'雾霾灰蓝',base:'#4C647A',shade:'#364A5D',hi:'#6D89A2',brow:'#3B4F61'},
+ {name:'豆沙灰粉',base:'#C78A8E',shade:'#A26A6E',hi:'#E1A9AD',brow:'#945F63'},
+ {name:'鼠尾草青',base:'#587D73',shade:'#3E5D55',hi:'#799F95',brow:'#426159'},
+ {name:'电光青蓝',base:'#2FA8B8',shade:'#1E7B88',hi:'#6BE0EE',brow:'#1F6E7A'},
+ {name:'霓虹莓紫',base:'#9E4784',shade:'#742E5F',hi:'#D474B8',brow:'#6E2D5A'},
+];
+
+const CYBER_HAIR_WEIGHTS=[18,10,8,6,6,4,12,8,7,5,8,8];
+
+// 14 clothing colours.
+const CLOTH_COLORS=[
+ {name:'鼠尾草绿',hex:'#8CA488'},
+ {name:'暖陶橘棕',hex:'#C97353'},
+ {name:'雾霭灰蓝',hex:'#6E8CA3'},
+ {name:'杏仁暖黄',hex:'#E2B979'},
+ {name:'深海炭蓝',hex:'#3A4B5E'},
+ {name:'燕麦奶白',hex:'#F4EFE7'},
+ {name:'森苔深绿',hex:'#4A6B58'},
+ {name:'复古酒红',hex:'#984B52'},
+ {name:'灰粉豆沙',hex:'#D4999B'},
+ {name:'卡其暖沙',hex:'#C4AE92'},
+ {name:'炭墨深灰',hex:'#363B44'},
+ {name:'丁香灰紫',hex:'#8B7FA6'},
+ {name:'机能暗黑',hex:'#242934'},
+ {name:'钛银灰白',hex:'#DCE3EA'},
+];
+
+// 8 sleek Robot / Mecha chassis colourways (indexed by `palette % 8` or `outfitColor % 8`).
+const ROBOT_CHASSIS=[
+ {name:'星白青芯',shell:'#EDF2F7',shade:'#CBD6E2',dark:'#263242',screen:'#1A2332',led:'#38F2E0'},
+ {name:'复古米黄',shell:'#EDE4D3',shade:'#CFC2AC',dark:'#3A3530',screen:'#1E2D2B',led:'#56F0A5'},
+ {name:'暗夜赤核',shell:'#343C4A',shade:'#232934',dark:'#181D26',screen:'#12161F',led:'#FF5C8A'},
+ {name:'薄荷机甲',shell:'#CEE6DF',shade:'#A8C9C0',dark:'#29423E',screen:'#192B29',led:'#FFE066'},
+ {name:'钴蓝守卫',shell:'#6B8FB2',shade:'#4E7091',dark:'#24384D',screen:'#162333',led:'#5CE6FF'},
+ {name:'樱粉伴侣',shell:'#F0D6DA',shade:'#D4B2B8',dark:'#423038',screen:'#241A22',led:'#FF75B5'},
+ {name:'钛金探索',shell:'#D8D4CC',shade:'#B5B0A6',dark:'#363532',screen:'#1F2124',led:'#FFB84D'},
+ {name:'星紫脉冲',shell:'#D5CEEB',shade:'#B1A7CE',dark:'#302947',screen:'#1B172E',led:'#70F3FF'},
+];
+
+const OUTFIT_COMBOS=[
+ [0,5],[1,5],[2,5],[3,5],[4,5],[6,5],[7,5],[8,5],[9,4],[10,5],[11,5],[12,13],[13,12],
+ [0,3],[1,3],[2,9],[3,4],[4,3],[4,8],[5,4],[5,1],[5,6],[5,7],[6,3],[12,3],[10,13],
+ [6,9],[7,9],[8,4],[9,6],[9,7],[10,3],[10,8],[11,3],[2,3],[0,9],
+];
+
+// Regional demographic presets (natural hair indices 0..5 = ~96%; dyed indices 6..11 = ~4% rare!).
+const REGION_PRESETS={
+ global:{
+  id:'global',name:'全球综合',
+  skin:[30,18,26,13,8,5],
+  hairColor:[36,25,16,10,7,2,1.1,0.9,0.8,0.5,0.4,0.3],
+  eyeColor:[42,30,13,7,5,3],
+  locales:[42,36,22],
+ },
+ 'east-asia':{
+  id:'east-asia',name:'东亚地区',
+  skin:[42,8,37,10,2,1],
+  hairColor:[50,27,12,5,1.5,0.5,1.0,0.9,0.8,0.5,0.4,0.4],
+  eyeColor:[50,39,8,1,1,1],
+  locales:[78,18,4],
+ },
+ 'europe-na':{
+  id:'europe-na',name:'欧美地区',
+  skin:[22,35,16,11,9,7],
+  hairColor:[16,22,22,17,14,5,1.1,0.8,0.8,0.5,0.4,0.4],
+  eyeColor:[26,12,21,22,14,5],
+  locales:[8,74,18],
+ },
+ 'latam-med':{
+  id:'latam-med',name:'拉美与南欧',
+  skin:[14,12,28,26,13,7],
+  hairColor:[35,30,19,8,3,1.5,0.9,0.7,0.6,0.5,0.4,0.4],
+  eyeColor:[44,25,18,6,4,3],
+  locales:[4,18,78],
+ },
+ 'south-asia-mena':{
+  id:'south-asia-mena',name:'南亚与中东',
+  skin:[8,5,22,32,24,9],
+  hairColor:[48,31,12,4,1,0.8,0.9,0.7,0.5,0.4,0.4,0.3],
+  eyeColor:[48,35,11,2.5,2,1.5],
+  locales:[12,74,14],
+ },
+ africa:{
+  id:'africa',name:'非洲地区',
+  skin:[4,4,7,13,34,38],
+  hairColor:[56,30,8,2,0.5,0.5,0.8,0.6,0.5,0.4,0.4,0.3],
+  eyeColor:[52,38,7,1,1,1],
+  locales:[4,80,16],
+ },
+};
+
+const CC_MAP={
+ CN:'east-asia',TW:'east-asia',HK:'east-asia',MO:'east-asia',JP:'east-asia',KR:'east-asia',KP:'east-asia',MN:'east-asia',SG:'east-asia',
+ VN:'east-asia',TH:'south-asia-mena',MY:'south-asia-mena',ID:'south-asia-mena',PH:'south-asia-mena',
+ IN:'south-asia-mena',PK:'south-asia-mena',BD:'south-asia-mena',LK:'south-asia-mena',NP:'south-asia-mena',
+ AE:'south-asia-mena',SA:'south-asia-mena',TR:'south-asia-mena',IL:'south-asia-mena',EG:'south-asia-mena',QA:'south-asia-mena',KW:'south-asia-mena',IR:'south-asia-mena',IQ:'south-asia-mena',JO:'south-asia-mena',LB:'south-asia-mena',
+ ES:'latam-med',PT:'latam-med',IT:'latam-med',GR:'latam-med',MX:'latam-med',BR:'latam-med',AR:'latam-med',CL:'latam-med',CO:'latam-med',PE:'latam-med',VE:'latam-med',EC:'latam-med',UY:'latam-med',PY:'latam-med',BO:'latam-med',CR:'latam-med',PA:'latam-med',DO:'latam-med',GT:'latam-med',CU:'latam-med',PR:'latam-med',
+ NG:'africa',ZA:'africa',KE:'africa',GH:'africa',ET:'africa',TZ:'africa',UG:'africa',SN:'africa',CI:'africa',CM:'africa',DZ:'africa',MA:'africa',TN:'africa',ZW:'africa',RW:'africa',
+ US:'europe-na',CA:'europe-na',GB:'europe-na',IE:'europe-na',DE:'europe-na',FR:'europe-na',NL:'europe-na',BE:'europe-na',LU:'europe-na',CH:'europe-na',AT:'europe-na',SE:'europe-na',NO:'europe-na',DK:'europe-na',FI:'europe-na',IS:'europe-na',PL:'europe-na',CZ:'europe-na',SK:'europe-na',HU:'europe-na',RO:'europe-na',BG:'europe-na',HR:'europe-na',SI:'europe-na',EE:'europe-na',LV:'europe-na',LT:'europe-na',UA:'europe-na',RU:'europe-na',AU:'europe-na',NZ:'europe-na',
+};
+
+function mapCountryToRegion(code){
+ if(!code||typeof code!=='string')return 'global';
+ const c=code.trim().toUpperCase();
+ if(REGION_PRESETS[code.trim().toLowerCase()])return code.trim().toLowerCase();
+ return CC_MAP[c]||'global';
+}
+
+function resolveRegion(regionOrCountry){
+ if(!regionOrCountry||typeof regionOrCountry!=='string')return REGION_PRESETS.global;
+ const k=regionOrCountry.trim().toLowerCase();
+ if(REGION_PRESETS[k])return REGION_PRESETS[k];
+ return REGION_PRESETS[mapCountryToRegion(regionOrCountry)]||REGION_PRESETS.global;
+}
+
+// 2+4-A Outlineless Flat-Chibi Face, Ears, Neck, 8 Eyes, 4 Brows & 7 Mouths (+ Cyber-Iris ring support).
+
+const POSES=[
+ {name:'正视',tilt:0},
+ {name:'微左倾',tilt:-2.8},
+ {name:'微右倾',tilt:2.8},
+];
+const POSE_WEIGHTS=[68,16,16];
+
+const FACE_PATH='M72 114C72 76 94 60 128 60C162 60 184 76 184 114C184 147 161 172 128 172C95 172 72 147 72 114Z';
+
+function earsMarkup(skin,lod){
+ return `<ellipse cx="72" cy="129" rx="13" ry="13.5" fill="${skin.base}"/>`+
+  `<ellipse cx="184" cy="129" rx="13" ry="13.5" fill="${skin.base}"/>`+
+  (lod<2?`<ellipse cx="70.5" cy="129.5" rx="6.2" ry="7.2" fill="${skin.shade}"/>`+
+   `<ellipse cx="185.5" cy="129.5" rx="6.2" ry="7.2" fill="${skin.shade}"/>`:'');
+}
+
+function neckMarkup(skin,cyber){
+ let s=fill('M113 163H143V198H113Z',skin.base)+
+  fill('M113 163H143V176C135 182.5 121 182.5 113 176Z',skin.shade);
+ if(cyber){
+  s+=stroke('M120 176V194M136 176V194',mix(skin.shade,'#263242',.45),1.6,' opacity=".55"');
+ }
  return s;
 }
 
-// v4 garments. Body is cropped by the canvas bottom like the built-ins; only collars carry detail.
-const V4_BODY='M110 188C84 190 56 198 42 216C32 228 28 246 27 262L229 262C228 246 224 228 214 216C200 198 172 190 146 188Z';
-const crew='M106 189C114 206 142 206 150 189';
-const rib='M104 188C112 210 144 210 152 188L146 186C140 200 116 200 110 186Z';
-// Small ink folds near the armpits suggest arms against the torso.
-const folds='M64 230C68 240 70 250 70 262M192 230C188 240 186 250 186 262';
-const V4_OUTFITS=[
- {name:'圆领卫衣',draw:(p,w,lod)=>shape(rib,mix(p.shirt,'#000000',.15),INK,w*.75)+(lod<2?line('M86 196C80 210 76 226 74 240M170 196C176 210 180 226 182 240',mix(p.shirt,'#000000',.28),2.6):'')},
- {name:'翻领衬衫',draw:(p,w,lod)=>{const c=mix(p.shirt,'#FFFFFF',.82);return shape('M110 187L128 210L146 187Z',mix(p.shirt,'#000000',.25),'none')+line('M128 210V262',INK,w*.6)+shape('M108 184L128 210L106 214L96 196Z',c,INK,w*.75)+shape('M148 184L128 210L150 214L160 196Z',c,INK,w*.75)+(lod<2?`<circle cx="132" cy="226" r="2.4" fill="${c}"/><circle cx="132" cy="244" r="2.4" fill="${c}"/>`:'')}},
- {name:'开衫',draw:(p,w,lod)=>{const tee=mix(p.accent,'#FFFFFF',.55);return shape('M108 188L148 188L140 262L116 262Z',tee,INK,w*.75)+line(crew,INK,w*.6)+line('M108 188C112 214 116 238 116 262M148 188C144 214 140 238 140 262',INK,w*.75)+(lod<2?`<circle cx="145" cy="222" r="2.6" fill="${INK}"/><circle cx="143" cy="242" r="2.6" fill="${INK}"/>`:'')}},
- {name:'西装外套',draw:(p,w)=>{const tee=mix(p.shirt,'#FFFFFF',.85),lap=mix(p.shirt,'#000000',.18);return shape('M108 188L148 188L136 262L120 262Z',tee,INK,w*.75)+line(crew,INK,w*.6)+shape('M108 186L98 202L108 208L104 216L124 262L110 262L92 222L90 198Z',lap,INK,w*.75)+shape('M148 186L158 202L148 208L152 216L132 262L146 262L164 222L166 198Z',lap,INK,w*.75)}},
- {name:'连帽衫',draw:(p,w,lod)=>{const hood=mix(p.shirt,'#000000',.16),inner=mix(p.shirt,'#000000',.38);return shape('M92 196C84 186 96 176 110 180L128 206L146 180C160 176 172 186 164 196C156 214 140 222 128 222C116 222 100 214 92 196Z',hood,INK,w*.75)+shape('M110 184L128 206L146 184C140 196 116 196 110 184Z',inner,'none')+(lod<2?line('M118 214V236M138 214V236',mix(p.accent,'#FFFFFF',.4),3)+`<circle cx="118" cy="238" r="2.6" fill="${mix(p.accent,'#FFFFFF',.4)}"/><circle cx="138" cy="238" r="2.6" fill="${mix(p.accent,'#FFFFFF',.4)}"/>`:'')}},
- {name:'高领毛衣',draw:(p,w,lod)=>{const c=mix(p.shirt,'#000000',.12);return shape('M106 168C106 162 150 162 150 168L152 196C140 206 116 206 104 196Z',c,INK,w*.75)+(lod<2?line('M114 172V198M122 172V202M130 172V202M138 172V202M146 172V198',mix(p.shirt,'#000000',.32),2):'')}},
- {name:'T 恤',draw:(p,w,lod)=>shape(rib,mix(p.shirt,'#FFFFFF',.2),INK,w*.75)+(lod<2?shape('M160 220H184V236C178 242 166 242 160 236Z','none',mix(p.shirt,'#000000',.32),2.6):'')},
+function flatChibiEye(cx,cy,side,irisHex,opts,lod,uid,key){
+ const {rx=11.2,ry=12.8,irx=8.5,iry=11.3,lash=false,calm=false,star=false,cyberHex='',scleraHex='#FFFFFF'}=opts;
+ const id=`fuli-ce-${uid}-${key}-${side<0?'l':'r'}`;
+ const ix=+(cx-side*1.5).toFixed(1),iy=+(cy+.3).toFixed(1);
+ const hlR=lod===2?3.0:2.7;
+ const lashHex=mix(irisHex,'#141010',.35);
+
+ const lashPath=lash
+  ?fill(`M${cx} ${cy-ry+.6}C${cx+side*rx*.65} ${cy-ry+.4} ${cx+side*rx*.98} ${cy-ry*.48} ${cx+side*(rx+3.6)} ${cy-ry*.58}C${cx+side*(rx+1.6)} ${cy-ry*.14} ${cx+side*rx*.92} ${cy-ry*.05} ${cx+side*rx*.5} ${cy-ry+3.6}Z`,lashHex)
+  :'';
+
+ const lidSlice=calm
+  ?`<rect x="${cx-rx-2}" y="${cy-ry-2}" width="${rx*2+4}" height="${(ry*.42).toFixed(1)}" fill="${opts.skinShade}"/>`
+  :'';
+
+ // Cyber glowing iris ring when cyberpunk mode or synthetic android is active!
+ const cyberRing=(cyberHex&&lod<2)
+  ?`<ellipse cx="${ix}" cy="${iy}" rx="${(irx-2.1).toFixed(1)}" ry="${(iry-2.6).toFixed(1)}" fill="none" stroke="${cyberHex}" stroke-width="1.9" opacity=".92"/>`
+  :'';
+
+ // Sparkle 4-point star catchlight or classic round dot
+ const sx=+(ix-2.4).toFixed(1),sy=+(iy-3.4).toFixed(1);
+ const catchlight=star&&lod<2
+  ?fill(`M${sx} ${sy-4.2}L${sx+1.2} ${sy-1.2}L${sx+4.2} ${sy}L${sx+1.2} ${sy+1.2}L${sx} ${sy+4.2}L${sx-1.2} ${sy+1.2}L${sx-4.2} ${sy}L${sx-1.2} ${sy-1.2}Z`,'#FFFFFF')+
+   `<circle cx="${(ix+2.6).toFixed(1)}" cy="${(iy+3.2).toFixed(1)}" r="1.4" fill="#FFFFFF" opacity=".88"/>`
+  :`<circle cx="${sx}" cy="${sy}" r="${hlR}" fill="#FFFFFF"/>`;
+
+ return '<g>'+
+  `<defs><clipPath id="${id}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath></defs>`+
+  lashPath+
+  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${scleraHex}"/>`+
+  `<g clip-path="url(#${id})">`+
+  `<ellipse cx="${ix}" cy="${iy}" rx="${irx}" ry="${iry}" fill="${irisHex}"/>`+
+  cyberRing+catchlight+lidSlice+
+  '</g></g>';
+}
+
+function happyArc(cx,cy,irisHex,lod){
+ const c=mix(irisHex,'#181210',.25);
+ return stroke(`M${cx-9.5} ${cy+2}C${cx-5} ${cy-6.5} ${cx+5} ${cy-6.5} ${cx+9.5} ${cy+2}`,c,lod===2?4.2:3.6);
+}
+
+const EYES=[
+ {name:'圆润亮眼',draw:(ec,skin,lod,uid,cyb)=>{
+  const ih=skin.cyberIris||ec.hex,ch=skin.cyberRing||(cyb?ec.cyber:''),sh=skin.sclera||'#FFFFFF';
+  return flatChibiEye(103,122,-1,ih,{rx:11.2,ry:12.8,irx:8.5,iry:11.3,cyberHex:ch,scleraHex:sh},lod,uid,0)+
+   flatChibiEye(153,122,1,ih,{rx:11.2,ry:12.8,irx:8.5,iry:11.3,cyberHex:ch,scleraHex:sh},lod,uid,0);}},
+ {name:'灵动睫毛',draw:(ec,skin,lod,uid,cyb)=>{
+  const ih=skin.cyberIris||ec.hex,ch=skin.cyberRing||(cyb?ec.cyber:''),sh=skin.sclera||'#FFFFFF';
+  return flatChibiEye(103,122,-1,ih,{rx:11.2,ry:12.6,irx:8.5,iry:11.1,lash:true,cyberHex:ch,scleraHex:sh},lod,uid,1)+
+   flatChibiEye(153,122,1,ih,{rx:11.2,ry:12.6,irx:8.5,iry:11.1,lash:true,cyberHex:ch,scleraHex:sh},lod,uid,1);}},
+ {name:'柔和杏眼',draw:(ec,skin,lod,uid,cyb)=>{
+  const ih=skin.cyberIris||ec.hex,ch=skin.cyberRing||(cyb?ec.cyber:''),sh=skin.sclera||'#FFFFFF';
+  return flatChibiEye(103,122.5,-1,ih,{rx:11.4,ry:10.8,irx:8.3,iry:9.8,cyberHex:ch,scleraHex:sh},lod,uid,2)+
+   flatChibiEye(153,122.5,1,ih,{rx:11.4,ry:10.8,irx:8.3,iry:9.8,cyberHex:ch,scleraHex:sh},lod,uid,2);}},
+ {name:'弯弯笑眼',draw:(ec,skin,lod)=>happyArc(103,123,skin.cyberRing||ec.hex,lod)+happyArc(153,123,skin.cyberRing||ec.hex,lod)},
+ {name:'俏皮眨眼',draw:(ec,skin,lod,uid,cyb)=>{
+  const ih=skin.cyberIris||ec.hex,ch=skin.cyberRing||(cyb?ec.cyber:''),sh=skin.sclera||'#FFFFFF';
+  return flatChibiEye(103,122,-1,ih,{rx:11.2,ry:12.6,irx:8.5,iry:11.1,lash:true,cyberHex:ch,scleraHex:sh},lod,uid,4)+
+   happyArc(153,123,skin.cyberRing||ec.hex,lod);}},
+ {name:'淡定半眸',draw:(ec,skin,lod,uid,cyb)=>{
+  const ih=skin.cyberIris||ec.hex,ch=skin.cyberRing||(cyb?ec.cyber:''),sh=skin.sclera||'#FFFFFF';
+  return flatChibiEye(103,122.5,-1,ih,{rx:11.2,ry:11.4,irx:8.3,iry:10.2,calm:true,skinShade:skin.shade,cyberHex:ch,scleraHex:sh},lod,uid,5)+
+   flatChibiEye(153,122.5,1,ih,{rx:11.2,ry:11.4,irx:8.3,iry:10.2,calm:true,skinShade:skin.shade,cyberHex:ch,scleraHex:sh},lod,uid,5);}},
+ {name:'星芒亮眼',draw:(ec,skin,lod,uid,cyb)=>{
+  const ih=skin.cyberIris||ec.hex,ch=skin.cyberRing||(cyb?ec.cyber:''),sh=skin.sclera||'#FFFFFF';
+  return flatChibiEye(103,122,-1,ih,{rx:11.5,ry:13.0,irx:8.8,iry:11.5,star:true,lash:true,cyberHex:ch,scleraHex:sh},lod,uid,6)+
+   flatChibiEye(153,122,1,ih,{rx:11.5,ry:13.0,irx:8.8,iry:11.5,star:true,lash:true,cyberHex:ch,scleraHex:sh},lod,uid,6);}},
+ {name:'专注酷眸',draw:(ec,skin,lod,uid,cyb)=>{
+  const ih=skin.cyberIris||ec.hex,ch=skin.cyberRing||(cyb?ec.cyber:''),sh=skin.sclera||'#FFFFFF';
+  return flatChibiEye(103,123,-1,ih,{rx:11.6,ry:9.4,irx:8.0,iry:8.6,cyberHex:ch,scleraHex:sh},lod,uid,7)+
+   flatChibiEye(153,123,1,ih,{rx:11.6,ry:9.4,irx:8.0,iry:8.6,cyberHex:ch,scleraHex:sh},lod,uid,7);}},
 ];
-const V4_FOLDS=folds;
+const EYE_WEIGHTS=[32,24,14,8,6,5,5,6];
 
-// v4 accessories: a short list that reads at 32 px. Each returns markup for its layer.
-const lens=(x,y,round)=>round?`<circle cx="${x}" cy="${y}" r="15" fill="#FFFFFF" fill-opacity=".18" stroke="${INK}" stroke-width="3.6"/>`:`<rect x="${x-16}" y="${y-14}" width="32" height="28" rx="9" fill="#FFFFFF" fill-opacity=".18" stroke="${INK}" stroke-width="3.6"/>`;
-function glasses(round){return '<g data-part="glasses">'+lens(106,130,round)+lens(150,130,round)+line('M121 128C125 124 131 124 135 128M90 126L70 122M166 126L186 122',INK,3.4)+'</g>';}
-// Headphone band over the skull top; shared with the music eggs so both sit on the same arc.
-function v4PhoneBand(style){const top=Math.max(style.top-10,26);return `M60 122C50 ${top+40} 80 ${top} 128 ${top}C176 ${top} 206 ${top+40} 196 122`;}
-const V4_ACCESSORIES=['无','圆框眼镜','方框眼镜','耳机','毛线帽','围巾','发夹'];
-// Layer "front": drawn after the fringe. Layer "neck": drawn over the garment, under the face.
-function v4Accessory(t,p,style,w,lod){
- const a=t.accessory,out={neck:'',front:''};
- if(a===1||a===2)out.front=glasses(a===1);
- if(a===3){const band=v4PhoneBand(style);
-  out.front='<g data-part="headphones">'+line(band,INK,10)+line(band,p.accent,5)+
-   `<rect x="46" y="112" width="20" height="40" rx="10" fill="${p.accent}" stroke="${INK}" stroke-width="${w}"/><rect x="190" y="112" width="20" height="40" rx="10" fill="${p.accent}" stroke="${INK}" stroke-width="${w}"/>`+
-   (lod<2?line('M52 122V142M204 122V142',mix(p.accent,'#FFFFFF',.45),2.6):'')+'</g>';}
- if(a===4){const knit=mix(p.accent,'#000000',.08),cuff=mix(p.accent,'#000000',.2);
-  out.front='<g data-part="beanie">'+shape('M62 98C60 62 90 42 128 42C166 42 196 62 194 98Z',knit,INK,w)+
-   (lod<2?line('M96 54C92 66 92 78 94 92M128 44V92M160 54C164 66 164 78 162 92',mix(p.accent,'#000000',.24),2.4):'')+
-   shape('M58 88C90 80 166 80 198 88L198 102C166 94 90 94 58 102Z',cuff,INK,w)+
-   `<circle cx="128" cy="38" r="9" fill="${knit}" stroke="${INK}" stroke-width="${w}"/></g>`;}
- if(a===5){const c=p.accent,d=mix(c,'#000000',.2);
-  out.neck='<g data-part="scarf">'+shape('M100 182C112 196 144 196 156 182L166 196C150 214 106 214 90 196Z',c,INK,w)+
-   shape('M136 202L156 206L150 246L134 242Z',d,INK,w*.8)+(lod<2?line('M138 228L151 231',mix(c,'#FFFFFF',.35),2.4):'')+'</g>';}
- if(a===6)out.front='<g data-part="hair-clip" transform="rotate(-28 166 86)">'+`<rect x="152" y="80" width="30" height="11" rx="5.5" fill="${p.accent}" stroke="${INK}" stroke-width="3"/>`+(lod<2?line('M159 85.5H175',mix(p.accent,'#FFFFFF',.5),2.2):'')+'</g>';
- return out;
-}
-
-// v4 easter eggs: rare, gently animated extras. Opt-in only ({ eggs: true }); without it the
-// renderer output is byte-identical. The egg comes from its own seed namespace, so it never
-// shifts trait draws. Rest poses are the static markup: renderers that skip CSS animation, PNG
-// export and prefers-reduced-motion all show the decoration standing still.
-const eggR2=n=>Math.round(n*100)/100;
-// Wrapper places a part; the inner group animates about the wrapper's local origin.
-const eggAt=(transform,cls,body)=>`<g transform="${transform}"><g class="fa-m ${cls}">${body}</g></g>`;
-const eggPath=(d,fill,w)=>`<path d="${d}" fill="${fill}" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-// Every animation delay is offset by --fa-t, so a frame sampler can pause the clock at any time.
-const eggDelay=s=>`animation-delay:calc(${s}s - var(--fa-t, 0s))`;
-const eggAnim=(sel,spec,delay=0)=>`${sel}{animation:${spec};${eggDelay(delay)}}`;
-const STAR4=s=>{const a=eggR2(s*.16),b=eggR2(s*.3);return `M0 ${-s}C${a} ${-b} ${b} ${-a} ${s} 0C${b} ${a} ${a} ${b} 0 ${s}C${-a} ${b} ${-b} ${a} ${-s} 0C${-b} ${-a} ${-a} ${-b} 0 ${-s}Z`;};
-const STAR5=(()=>{let d='';for(let i=0;i<10;i++){const r=i%2?5.4:12,a=Math.PI*(i/5-.5);d+=(i?'L':'M')+eggR2(r*Math.cos(a))+' '+eggR2(r*Math.sin(a));}return d+'Z';})();
-const LEAF='M0 -10C8 -8 10 2 0 11C-10 2 -8 -8 0 -10Z';
-const CLOUD='M-18 6C-25 6 -25 -5 -16 -5C-15 -13 -4 -15 1 -8C5 -14 17 -12 16 -4C24 -4 24 6 16 6Z';
-const HEART='M0 5C-9 -1 -10 -8 -5.5 -10C-2.5 -11.3 0 -9 0 -6.5C0 -9 2.5 -11.3 5.5 -10C10 -8 9 -1 0 5Z';
-const AHOGE='M0 4C-4 -10 2 -24 14 -28C22 -30 24 -22 17 -19';
-// Music eggs: over-ear cups centred on the ears (head frame), on the same band as the accessory.
-const CUPS=[56,200];
-const musicCup=(x,cls,fill,w,extra='')=>eggAt(`translate(${x} 132)`,cls,`<rect x="-12" y="-22" width="24" height="44" rx="12" fill="${fill}" stroke="${INK}" stroke-width="${w}"/>`+extra);
-const NOTE1=`<ellipse cx="0" cy="0" rx="4.6" ry="3.4" transform="rotate(-22)" fill="${INK}"/>`+line('M4 -1V-17C9 -15 11 -11 9 -7',INK,2.6);
-const NOTE2=`<ellipse cx="0" cy="0" rx="4.6" ry="3.4" transform="rotate(-22)" fill="${INK}"/><ellipse cx="11" cy="-3" rx="4.6" ry="3.4" transform="rotate(-22 11 -3)" fill="${INK}"/>`+line('M4 -1V-16M15 -4V-19',INK,2.6)+`<path d="M4 -17L15 -20L15 -15.5L4 -12.5Z" fill="${INK}"/>`;
-// The music eggs move the whole head. :has() scopes the rule to the SVG that carries the egg,
-// because an inline <style> applies to the whole page. Without :has() the head simply stays still.
-const headAnim=(id,spec)=>eggAnim(`svg:has([data-egg="${id}"]) [data-part="head"]`,spec);
-const stillHead='svg [data-part="head"]{animation:none!important}';
-// Slots: bg (behind the character), neck (over the garment, under the face), face (over the face,
-// under the fringe, head frame), head (over head-worn accessories, head frame), over (canvas top).
-// `loop` is the seconds after which every part of the egg repeats; GIF export samples one loop.
-const V4_EGGS=[
- {id:'blink',name:'眨眨眼',en:'Blink',slot:'face',loop:4.8,
-  css:'@keyframes fa-blink{0%,88%,100%{opacity:0}90%,95%{opacity:1}}'+eggAnim('.fa-blink','fa-blink 4.8s infinite'),
-  // Reduced motion keeps a still wink instead of a blink.
-  still:'.fa-wink{opacity:1}',
-  draw:({skin})=>{const lid=x=>`<ellipse cx="${x}" cy="129" rx="12.5" ry="13.5" fill="${skin}"/>`+line(`M${x-9} 131C${x-5} 136 ${x+5} 136 ${x+9} 131`,INK,4.2);
-   return `<g class="fa-m fa-blink" opacity="0">${lid(106)}</g><g class="fa-m fa-blink fa-wink" opacity="0">${lid(150)}</g>`;}},
- {id:'sparkle',name:'闪闪亮',en:'Sparkle',slot:'over',loop:2.4,
-  css:'@keyframes fa-tw{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(.55) rotate(45deg)}}'+eggAnim('.fa-tw','fa-tw 2.4s ease-in-out infinite')+`.fa-tw2{${eggDelay(-1.2)}}`,
-  draw:({p})=>{const c=mix(p.accent,'#FFFFFF',.6);return eggAt('translate(212 50)','fa-tw',eggPath(STAR4(21),c,3))+eggAt('translate(236 88)','fa-tw fa-tw2',eggPath(STAR4(11),c,2.6))+eggAt('translate(190 24)','fa-tw fa-tw2',eggPath(STAR4(8),c,2.4));}},
- {id:'leaf',name:'落叶飘飘',en:'Falling leaf',slot:'bg',loop:10,
-  css:'@keyframes fa-leaf{0%{transform:translate(0px,0px) rotate(0deg);opacity:0}6%{opacity:1}25%{transform:translate(12px,58px) rotate(50deg)}50%{transform:translate(-8px,118px) rotate(-15deg)}75%{transform:translate(10px,178px) rotate(40deg);opacity:1}100%{transform:translate(0px,236px) rotate(0deg);opacity:0}}'+eggAnim('.fa-leaf','fa-leaf 10s linear infinite',-1)+`.fa-leaf2{${eggDelay(-6)}}`,
-  draw:({p})=>{const leaf=eggPath(LEAF,p.accent,2.2)+line('M0 -6V7',mix(p.accent,'#000000',.3),1.6);return eggAt('translate(26 30) rotate(-20) scale(1.6)','fa-leaf',leaf)+eggAt('translate(230 20) rotate(25) scale(1.5)','fa-leaf fa-leaf2',leaf);}},
- {id:'star',name:'小星星',en:'Little star',slot:'over',loop:3.2,
-  css:'@keyframes fa-bob{0%,100%{transform:translate(0px,0px) rotate(-8deg)}50%{transform:translate(0px,-7px) rotate(8deg)}}'+eggAnim('.fa-bob','fa-bob 3.2s ease-in-out infinite'),
-  draw:({p})=>eggAt('translate(34 56) scale(1.7)','fa-bob',eggPath(STAR5,mix(p.accent,'#FFFFFF',.45),2.4)+`<circle cx="-2.6" cy="0.6" r="1.3" fill="${INK}"/><circle cx="2.6" cy="0.6" r="1.3" fill="${INK}"/>`)},
- {id:'ahoge',name:'呆毛',en:'Cowlick',slot:'head',loop:2.6,
-  // A crown strand drawn over the hair; a borderless hair-colour dab hides the root cap.
-  // Scaled so its tip never rises above head y 27.
-  fits:(t,style)=>t.accessory!==4&&!style.bun&&style.top>=36,
-  css:'@keyframes fa-sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}'+eggAnim('.fa-sway','fa-sway 2.6s ease-in-out infinite'),
-  draw:({hc,style})=>{const k=Math.min(1,eggR2((style.top+10-27)/30));return eggAt(`translate(130 ${style.top+10}) scale(${k})`,'fa-sway',line(AHOGE,INK,9)+line(AHOGE,hc,4.6)+`<circle cx="0" cy="4" r="4.6" fill="${hc}"/>`);}},
- {id:'clouds',name:'云朵慢游',en:'Drifting clouds',slot:'bg',loop:12,
-  css:'@keyframes fa-drift{0%,100%{transform:translate(0px,0px)}50%{transform:translate(16px,2px)}}'+eggAnim('.fa-drift','fa-drift 12s ease-in-out infinite')+'.fa-drift2{animation-direction:reverse}',
-  draw:()=>{const cloud=`<path d="${CLOUD}" fill="#FFFFFF" fill-opacity=".72"/>`;return eggAt('translate(44 46) scale(1.5)','fa-drift',cloud)+eggAt('translate(214 30) scale(1.15)','fa-drift fa-drift2',cloud)+eggAt('translate(228 118) scale(.9)','fa-drift',cloud);}},
- {id:'tophat',name:'迷你礼帽',en:'Tiny top hat',slot:'head',loop:2.2,
-  fits:t=>t.accessory!==3&&t.accessory!==4,
-  css:'@keyframes fa-wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(7deg)}}'+eggAnim('.fa-wob','fa-wob 2.2s ease-in-out infinite'),
-  draw:({p,style})=>{const k=Math.min(1.5,eggR2((style.top+16-29)/19)),dark=mix(p.shirt,'#000000',.45);
-   return eggAt(`translate(164 ${style.top+16}) rotate(18) scale(${k})`,'fa-wob',eggPath('M-8 0L-7 -16C-7 -19 7 -19 7 -16L8 0Z',dark,2.8)+`<path d="M-7.6 -6L7.6 -6L7.9 -1.5L-7.9 -1.5Z" fill="${p.accent}"/>`+eggPath('M-14 0C-14 -3.5 14 -3.5 14 0C14 3.5 -14 3.5 -14 0Z',dark,2.8));}},
- {id:'hearts',name:'冒爱心',en:'Floating hearts',slot:'over',loop:3.4,
-  css:'@keyframes fa-rise{0%{transform:translate(0px,0px) scale(.7);opacity:0}15%{opacity:1}70%{opacity:1}100%{transform:translate(4px,-40px) scale(1.1);opacity:0}}'+eggAnim('.fa-rise','fa-rise 3.4s ease-out infinite',-1.4)+`.fa-rise2{${eggDelay(-2.6)}}`,
-  draw:()=>eggAt('translate(222 150) scale(1.6)','fa-rise',eggPath(HEART,'#E88F7A',2))+eggAt('translate(36 172) scale(1.25)','fa-rise fa-rise2',eggPath(HEART,'#E88F7A',2.2))},
- // Hip-hop: a firm nod with a short snap at 100 bpm, thumping cups, equaliser bars and a chain.
- // Replaces the plain headphones accessory (same band, bigger cups); skipped under a beanie.
- {id:'hiphop',name:'嘻哈节拍',en:'Hip-hop beat',slot:'head',loop:2.4,
-  fits:t=>t.accessory!==4,
-  css:'@keyframes fa-nod{0%,100%{translate:0px 0px}12%{translate:0px 4px}30%{translate:0px 0px}}'+headAnim('hiphop','fa-nod .6s cubic-bezier(.2,.9,.3,1) infinite')+
-   '@keyframes fa-thump{0%,100%{transform:scale(1)}12%{transform:scale(1.1)}35%{transform:scale(1)}}'+eggAnim('.fa-thump','fa-thump .6s ease-out infinite')+
-   '@keyframes fa-eq{0%,100%{transform:scaleY(.35)}12%{transform:scaleY(1)}45%{transform:scaleY(.55)}}'+eggAnim('.fa-eq','fa-eq .6s ease-out infinite')+`.fa-eq2{${eggDelay(-.15)}}.fa-eq3{${eggDelay(-.3)}}`,
-  still:stillHead,
-  draw:({p,t,style,w})=>{
-   const dark=mix(INK,'#000000',.15),gold='#D2A25C',band=v4PhoneBand(style);
-   const ring='<rect x="-6.5" y="-14" width="13" height="28" rx="6.5" fill="none" stroke="'+gold+'" stroke-width="2.6"/>';
-   const bar=(x,y,h,k)=>eggAt(`translate(${x} ${y})`,'fa-eq'+(k?' fa-eq'+k:''),`<rect x="-3.2" y="${-h}" width="6.4" height="${h}" rx="2" fill="${p.accent}" stroke="${INK}" stroke-width="2.2"/>`);
-   return {
-    head:line(band,INK,11)+line(band,dark,6)+CUPS.map(x=>musicCup(x,'fa-thump',dark,w,ring)).join(''),
-    // The chain is dropped when a scarf already wraps the neck.
-    neck:t.accessory===5?'':line('M104 196C112 214 144 214 152 196',INK,6.4)+`<path d="M104 196C112 214 144 214 152 196" fill="none" stroke="${gold}" stroke-width="3.4" stroke-dasharray="4.5 2.5" stroke-linecap="round"/>`,
-    over:bar(214,62,16,0)+bar(224,62,28,2)+bar(234,62,20,3)+bar(22,68,20,3)+bar(32,68,28,2)+bar(42,68,16,0)};}},
- // Pop: a light side-to-side sway about the chin, bouncing pastel cups with a sparkle, notes in arcs.
- {id:'pop',name:'流行小调',en:'Pop tune',slot:'head',loop:2,
-  fits:t=>t.accessory!==4,
-  // Rotating about the chin (128,182) with translate compensating, so the neck joint stays put.
-  css:'@keyframes fa-groove{0%,50%,100%{rotate:0deg;translate:0px 0px}25%{rotate:3deg;translate:9.7px -6.45px}75%{rotate:-3deg;translate:-9.35px 6.95px}}'+headAnim('pop','fa-groove 2s ease-in-out infinite')+
-   '@keyframes fa-bounce{0%,100%{transform:scale(1)}20%{transform:scale(1.06)}}'+eggAnim('.fa-bounce','fa-bounce .5s ease-out infinite')+
-   '@keyframes fa-float{0%{transform:translate(0px,0px) rotate(-8deg) scale(.7);opacity:0}15%{opacity:1}50%{transform:translate(8px,-18px) rotate(8deg) scale(1)}100%{transform:translate(-2px,-38px) rotate(-6deg) scale(1);opacity:0}}'+
-   '@keyframes fa-float2{0%{transform:translate(0px,0px) rotate(8deg) scale(.7);opacity:0}15%{opacity:1}50%{transform:translate(-8px,-18px) rotate(-8deg) scale(1)}100%{transform:translate(2px,-38px) rotate(6deg) scale(1);opacity:0}}'+
-   eggAnim('.fa-float','fa-float 2s ease-in-out infinite',-.6)+eggAnim('.fa-float2','fa-float2 2s ease-in-out infinite',-1.4)+`.fa-float3{${eggDelay(-1.6)}}`,
-  still:stillHead,
-  draw:({p,style,w})=>{
-   const soft=mix(p.accent,'#FFFFFF',.35),band=v4PhoneBand(style);
-   const sparkle=`<path d="${STAR4(6)}" fill="#FFFFFF"/>`;
-   return {
-    head:line(band,INK,10)+line(band,soft,5)+CUPS.map(x=>musicCup(x,'fa-bounce',soft,w,sparkle)).join(''),
-    over:eggAt('translate(222 110) scale(1.4)','fa-float',NOTE1)+eggAt('translate(24 116) scale(1.4)','fa-float2',NOTE2)+eggAt('translate(230 160) scale(1.1)','fa-float fa-float3',NOTE2)};}},
+const BROWS=[
+ {name:'圆润平眉',w:4.8,d:'M92 100.5C98 99.2 106 99.2 112 100.5M144 100.5C150 99.2 158 99.2 164 100.5'},
+ {name:'柔和弯眉',w:4.4,d:'M91 101.8C98 98.2 106 98.2 113 101.2M143 101.2C150 98.2 158 98.2 165 101.8'},
+ {name:'清爽短眉',w:5.2,d:'M94 100.5C99 99.6 105 99.6 110 100.5M146 100.5C151 99.6 157 99.6 162 100.5'},
+ {name:'自然微扬',w:4.5,d:'M91 100.2C98 98.5 106 99.2 113 101.0M143 101.0C150 99.2 158 98.5 165 100.2'},
 ];
-// Each egg owns an equal slice of the seed space. The first eight keep the draw they were
-// released with (a second random pick among them); eggs added later take new slices above it,
-// so a seed that already showed an egg keeps it.
-const EGG_SLICE=0.0125,FIRST_EGGS=8;
-const V4_EGG_RATE=Math.round(V4_EGGS.length*EGG_SLICE*1e6)/1e6;
-function v4EggIndex(seed){
- const random=seededRng('egg:',String(seed)),r=random();
- if(r<FIRST_EGGS*EGG_SLICE)return Math.floor(random()*FIRST_EGGS);
- const i=Math.floor(r/EGG_SLICE);return i<V4_EGGS.length?i:-1;
-}
-// An egg that does not fit the final traits (a cowlick under a beanie) yields to the next one.
-// `clash` lets a render version rule out eggs for parts only it has.
-function v4PickEgg(index,t,style,clash){
- if(!(index>=0))return null;
- for(let k=0;k<V4_EGGS.length;k++){const e=V4_EGGS[(index+k)%V4_EGGS.length];if((!e.fits||e.fits(t,style))&&!(clash&&clash(e)))return e;}
- return null;
-}
-// `force` names an egg id to draw regardless of the seed (previews, tests).
-function v4ResolveEgg(seed,t,style,force,clash){const i=V4_EGGS.findIndex(x=>x.id===force);return v4PickEgg(i>=0?i:v4EggIndex(seed),t,style,clash);}
-// animate=false keeps the decoration but drops every animation: the still pose that reduced motion
-// shows (a wink instead of a blink), for hosts whose own motion setting cannot reach inside an <img>.
-function v4EggMarkup(egg,ctx,animate=true){
- const out={defs:'',bg:'',neck:'',face:'',head:'',over:''};
- if(!egg)return out;
- const stillCss=(egg.still||'').replace(stillHead,'');
- out.defs=animate?`<style>.fa-m{transform-box:view-box;transform-origin:0 0}${egg.css}@media (prefers-reduced-motion:reduce){.fa-m{animation:none!important}${egg.still||''}}</style>`:stillCss?`<style>${stillCss}</style>`:'';
- const drawn=egg.draw(ctx),parts=typeof drawn==='string'?{[egg.slot]:drawn}:drawn;
- for(const [slot,markup] of Object.entries(parts))if(markup)out[slot]=`<g data-egg="${egg.id}">${markup}</g>`;
- return out;
-}
-// One still frame of an animated avatar at `seconds` into its loop: every animation is paused and
-// its clock offset through --fa-t. SVGs without egg styles come back unchanged.
-function v4FreezeFrame(svg,seconds){
- const t=Number.isFinite(seconds)?Math.round(seconds*1000)/1000:0;
- return String(svg).replace('<style>',`<style>svg{--fa-t:${t}s}svg *{animation-play-state:paused!important}`);
-}
+const BROW_WEIGHTS=[36,30,18,16];
 
-// v4 renderer: assembles layers back to front. Seed is only hashed; no input reaches the markup.
-// 1.15x about (128,182): head fills ~55% of the tile width and sits higher.
-const HEAD='matrix(1.15 0 0 1.15 -19.2 -27.3)';
-const V4_OPTIONS=Object.freeze({palette:V4_PALETTES.length,skin:V4_SKINS.length,hairColor:V4_HAIR.length,hair:V4_HAIRSTYLES.length,eyes:V4_EYES.length,brows:V4_BROWS.length,mouth:V4_MOUTHS.length,outfit:V4_OUTFITS.length,accessory:V4_ACCESSORIES.length});
-const V4_COMBINATIONS=Object.values(V4_OPTIONS).reduce((a,b)=>a*b,1);
-function getTraitsV4(seed='fuli',overrides={}){const random=v4Rng(String(seed)),o=overrides&&typeof overrides==='object'?overrides:{};return Object.fromEntries(Object.entries(V4_OPTIONS).map(([key,count])=>{const value=o[key],sample=Math.floor(random()*count);return[key,Number.isInteger(value)&&value>=0&&value<count?value:sample];}));}
-// The easter egg { eggs: true } would draw for this seed and traits, or null.
-function getEggV4(seed='fuli',overrides={}){const t=getTraitsV4(seed,overrides);return v4ResolveEgg(seed,t,V4_HAIRSTYLES[t.hair]);}
-function createAvatarV4(seed='fuli',config={}){
- const c=config&&typeof config==='object'?config:{},t=getTraitsV4(seed,c.traits);
- return composeAvatar(seed,c,t,{id:'v4',palette:V4_PALETTES[t.palette],outfit:V4_OUTFITS[t.outfit].draw,accessory:v4Accessory});
-}
-// Layer assembly shared by render versions 4 and 5. `look` supplies the version's clip id, colours
-// ({ bg, shirt, accent }), garment detail drawer and accessory drawer, plus optional eggClash and
-// mark (v5); everything else is common, so v4 output stays byte-identical.
-function composeAvatar(seed,c,t,look){
- const size=Number.isInteger(c.size)&&c.size>=16&&c.size<=4096?c.size:256;
- // Level of detail: 0 full, 1 medium (≤96 px), 2 icon (≤48 px). Fine lines drop out as size shrinks.
- const lod=size<=48?2:size<=96?1:0,w=pen(lod);
- const p=look.palette,skin=V4_SKINS[t.skin],hc=V4_HAIR[t.hairColor].base,style=V4_HAIRSTYLES[t.hair];
- const light=t.hairColor>=4,beanie=t.accessory===4;
- const rounded=c.rounded!==false,rx=rounded?36:0;
- // Eggs are opt-in: without `eggs: true` or a known `egg` id every slot is empty and output is unchanged.
- const wantsEgg=c.eggs===true||V4_EGGS.some(e=>e.id===c.egg);
- const egg=v4EggMarkup(wantsEgg?v4ResolveEgg(seed,t,style,c.egg,look.eggClash):null,{p,skin,hc,style,t,w},c.animate!==false);
- const mark=look.mark?look.mark(lod):{frame:'',chest:'',lens:''};
- const strand=mix(hc,light?'#5A4630':'#FFFFFF',light?.35:.16),shine=mix(hc,'#FFFFFF',light?.6:.38);
- let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 256 256" role="img" aria-label="Generated FULI avatar">`;
- s+=`<defs><clipPath id="fuli-avatar-${look.id}-${rounded?'r':'s'}"><rect width="256" height="256" rx="${rx}"/></clipPath>${egg.defs}</defs>`;
- s+=`<rect width="256" height="256" rx="${rx}" fill="${c.transparent?'none':p.bg}"/>`;
- s+=`<g data-part="portrait" clip-path="url(#fuli-avatar-${look.id}-${rounded?'r':'s'})">`+egg.bg+mark.frame;
- const hairShape=d=>shape(d,hc,INK,w);
- // Head, hair and head-worn pieces share one frame scaled about the chin so the neck joint stays put.
- const head=`<g data-part="head" transform="${HEAD}">`;
- let back='';
- if(!beanie)back+=hairShape(style.tufts);
- if(style.bun&&!beanie)back+=hairShape(style.bun)+(lod<2?line(style.bunShine,shine,3,' opacity=".8"'):'');
- back+=hairShape(style.back);
- s+=head+'<g data-part="hair-back">'+back+'</g></g>';
- s+='<g data-part="neck">'+shape(V4_NECK,skin,INK,w)+shape('M110 180C118 190 138 190 146 180L146 190C138 196 118 196 110 190Z',mix(skin,'#9A5A44',.22),'none')+'</g>';
- s+=`<g data-part="outfit" data-style="${t.outfit}">`+shape(V4_BODY,p.shirt,INK,w)+(lod<2?line(V4_FOLDS,mix(p.shirt,'#000000',.3),2.6):'')+look.outfit(p,w,lod)+'</g>'+mark.chest;
- const acc=look.accessory(t,p,style,w,lod);
- s+=acc.neck+egg.neck+head;
- if(style.ears)s+='<g data-part="ears">'+v4Ears(skin,lod,w)+'</g>';
- s+='<g data-part="face">'+shape(V4_FACE,skin,INK,w)+v4Features(t,skin,lod,false)+'</g>'+egg.face;
- let front=lod<2?shape(style.locks,hc,INK,w*.8):'';
- front+=hairShape(style.fringe);
- if(lod<2&&!beanie)front+=line(style.strands,strand,lod===0?2.6:3);
- if(!beanie)front+=line(style.shine,shine,lod===0?5:lod===1?6:7,' opacity=".75"');
- s+='<g data-part="hair-front">'+front+'</g>';
- s+=acc.front+mark.lens+egg.head+'</g>';
- return s+egg.over+'</g></svg>';
-}
-
-// v5 garment colours: soft, friendly tones that sit with the v4 backgrounds, never neon.
-const V5_CLOTH=[
- {name:'苔绿',hex:'#3F6B4E'},
- {name:'赤陶',hex:'#B5603F'},
- {name:'莓紫',hex:'#6E4F68'},
- {name:'海蓝',hex:'#3E6E80'},
- {name:'麦黄',hex:'#B88D3E'},
- {name:'雾灰',hex:'#55666A'},
- {name:'奶白',hex:'#EDE6D8'},
- {name:'墨蓝',hex:'#2F3E57'},
- {name:'樱粉',hex:'#D8958C'},
- {name:'薄荷',hex:'#86B19C'},
- {name:'杏橙',hex:'#D98E4F'},
- {name:'丁香',hex:'#9D8DBA'},
- {name:'砖红',hex:'#993F37'},
- {name:'燕麦',hex:'#C8B596'},
+const MOUTHS=[
+ {name:'温暖微笑',draw:(skin,lod)=>stroke('M118.5 148.5C123.5 153.2 132.5 153.2 137.5 148.5',skin.mouth,lod===2?3.8:3.2)},
+ {name:'酷感微抿',draw:(skin,lod)=>stroke('M120.5 150.2C125 150.8 131 150.8 135.5 150.2',skin.mouth,lod===2?3.6:3.0)},
+ {name:'柔和浅笑',draw:(skin,lod)=>stroke('M121.5 149.2C125.2 152.2 130.8 152.2 134.5 149.2',skin.mouth,lod===2?3.6:3.0)},
+ {name:'元气露齿',draw:(skin,lod)=>
+  fill('M118 147.5C124 148.5 132 148.5 138 147.5C137.2 155.5 133.2 158.8 128 158.8C122.8 158.8 118.8 155.5 118 147.5Z','#B85248')+
+  (lod<2?fill('M119.8 148.2C124.5 149 131.5 149 136.2 148.2L135.5 150.8C131.2 151.4 124.8 151.4 120.5 150.8Z','#FFFFFF')+
+   fill('M122.5 155.4C125 153.8 131 153.8 133.5 155.4C132 157.6 130 158.4 128 158.4C126 158.4 124 157.6 122.5 155.4Z','#E58278'):'')},
+ {name:'惊讶小口',draw:skin=>`<ellipse cx="128" cy="150.5" rx="3.6" ry="4.3" fill="${skin.mouth}"/>`},
+ {name:'自信微扬',draw:(skin,lod)=>stroke('M119.5 150.5C125 151.5 132 149.5 137.5 146.8',skin.mouth,lod===2?3.6:3.0)},
+ {name:'轻快猫弧',draw:(skin,lod)=>stroke('M119 149.2C122 152.4 126 152.0 128 149.2C130 152.0 134 152.4 137 149.2',skin.mouth,lod===2?3.4:2.8)},
 ];
-// Curated [main, accent] pairs: a neutral with one pop colour, analogous neighbours, or soft
-// complements. Random characters draw from these; the studio can still pick any two.
-const V5_COMBOS=[
- [0,10],[0,6],[0,4],[1,3],[1,6],[1,13],[2,4],[2,8],[2,6],[3,10],[3,6],[3,9],
- [4,7],[4,0],[5,10],[5,8],[5,9],[6,7],[6,12],[6,0],[7,4],[7,8],[7,6],[8,7],
- [8,6],[9,7],[9,6],[10,7],[11,4],[11,6],[12,13],[12,6],[13,0],[13,12],
+const MOUTH_WEIGHTS=[34,20,16,11,5,8,6];
+
+// Closed, relaxed eyes for the resting activity.
+function sleepArc(cx,cy,irisHex,lod){
+ const c=mix(irisHex,'#181210',.25);
+ return stroke(`M${cx-9.5} ${cy-1.5}C${cx-5} ${cy+5} ${cx+5} ${cy+5} ${cx+9.5} ${cy-1.5}`,c,lod===2?4.2:3.6);
+}
+
+function coffeeEyes(skin,ec,lod,uid,animated,cyber){
+ const ih=skin.cyberIris||ec.hex,ch=skin.cyberRing||(cyber?ec.cyber:''),sh=skin.sclera||'#FFFFFF';
+ const lidCol=mix(skin.shade,'#2A2020',.35);
+ const gaze=(cx,side)=>{
+  const cy=123,id=`fuli-cf-${uid}-${side<0?'l':'r'}`;
+  const ix=+(cx-side*1.4).toFixed(1),iy=122.6;
+  const d=`M${cx-11.2} ${cy}C${cx-11.2} ${cy-5.8} ${cx-6.4} ${cy-9.8} ${cx} ${cy-9.8}C${cx+6.4} ${cy-9.8} ${cx+11.2} ${cy-5.8} ${cx+11.2} ${cy}C${cx+11.2} ${cy+5.2} ${cx+6.4} ${cy+8.2} ${cx} ${cy+8.2}C${cx-6.4} ${cy+8.2} ${cx-11.2} ${cy+5.2} ${cx-11.2} ${cy}Z`;
+  const cyberRing=(ch&&lod<2)?`<ellipse cx="${ix}" cy="${iy}" rx="6.4" ry="7.1" fill="none" stroke="${ch}" stroke-width="1.9" opacity=".92"/>`:'';
+  const catchlight=`<circle cx="${(ix-2.4).toFixed(1)}" cy="${(iy-2.6).toFixed(1)}" r="${lod===2?2.9:2.6}" fill="#FFFFFF"/>`+
+   (lod<2?`<circle cx="${(ix+2.5).toFixed(1)}" cy="${(iy+2.2).toFixed(1)}" r="1.2" fill="#FFFFFF" opacity=".86"/>`:'');
+  const lid=lod<2?stroke(`M${cx-9.8} ${cy-4.6}C${cx-5.6} ${cy-9.5} ${cx+5.6} ${cy-9.5} ${cx+9.8} ${cy-4.6}`,lidCol,1.8,' opacity=".38"'):'';
+  return `<g><defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs>`+
+   fill(d,sh)+`<g clip-path="url(#${id})"><ellipse cx="${ix}" cy="${iy}" rx="8.5" ry="9.6" fill="${ih}"/>${cyberRing}${catchlight}</g>${lid}</g>`;
+ };
+ const open=gaze(103,-1)+gaze(153,1);
+ if(!animated)return open;
+ const arcInk=skin.cyberRing||ec.hex;
+ return `<g class="fa-${uid}-sip-open"><g class="fa-${uid}-sip-gaze">${open}</g></g><g opacity="0" class="fa-${uid}-sip-closed">`+
+  sleepArc(103,123.5,arcInk,lod)+sleepArc(153,123.5,arcInk,lod)+'</g>';
+}
+
+function faceMarkup(t,skin,ec,hair,style,hasHat,lod,uid,cyber,eyeAnimClass,cyberFaceExtra='',restEyes='',sipMouth=false){
+ const clipId=`fuli-fc-${uid}`;
+ const brow=BROWS[t.brows];
+ const bangShadow=lod<2?(hasHat?style.hatShadow:style.shadow):'';
+ let s=`<defs><clipPath id="${clipId}"><path d="${FACE_PATH}"/></clipPath></defs>`;
+ s+=fill(FACE_PATH,skin.base);
+ if(lod<2){
+  s+=`<g clip-path="url(#${clipId})">`;
+  s+=`<ellipse cx="89" cy="138" rx="8.8" ry="5.0" fill="${skin.blush}" opacity=".24"/>`+
+   `<ellipse cx="167" cy="138" rx="8.8" ry="5.0" fill="${skin.blush}" opacity=".24"/>`;
+  s+=fill('M74 142C82 165 103 175 128 175C153 175 174 165 182 142C173 160 153 169.5 128 169.5C103 169.5 83 160 74 142Z',skin.shade,' opacity=".32"');
+  if(cyberFaceExtra)s+=cyberFaceExtra;
+  if(bangShadow)s+=fill(bangShadow,skin.shade,' opacity=".28"');
+  s+='</g>';
+ }
+ if(lod<2)s+=`<ellipse cx="128" cy="136.5" rx="2.7" ry="2.0" fill="${skin.nose}"/>`;
+ const eyeOpen=eyeAnimClass?`<g class="${eyeAnimClass}">`:'<g>';
+ if(restEyes==='coffee')s+=coffeeEyes(skin,ec,lod,uid,Boolean(eyeAnimClass),cyber);
+ else s+=eyeOpen+(restEyes?sleepArc(103,124,ec.hex,lod)+sleepArc(153,124,ec.hex,lod):EYES[t.eyes].draw(ec,skin,lod,uid,cyber))+'</g>';
+ const mouth=MOUTHS[t.mouth].draw(skin,lod);
+ s+=sipMouth&&eyeAnimClass?`<g class="fa-${uid}-sip-open">${mouth}</g><g opacity="0" class="fa-${uid}-sip-closed">`+
+  stroke('M126 151Q128 150 130.2 151',skin.mouth,2.4)+'</g>':mouth;
+ const browSvg=stroke(brow.d,hair.brow,lod===2?brow.w+.6:brow.w);
+ return {face:s,brows:browSvg};
+}
+
+// 20 Outlineless 2+4-A Flat-Chibi Hairstyles.
+// Tiered weights: Everyday (~64%) > Popular (~26%) > Distinctive (~10%).
+
+const HAT_BACK_SHORT='M70 126C68 98 76 68 96 58C112 52 144 52 160 58C180 68 188 98 186 126Z';
+const HAT_TOP='M71 122C69 98 76 70 96 60C112 54 144 54 160 60C180 70 187 98 185 122';
+
+const HAIR_WEIGHTS=[
+ 9.5,9,8.5,8,8,7.5,7,6.5,
+ 5,4.5,4.5,4,4,4,
+ 2.0,1.8,1.7,1.6,1.5,1.4,
 ];
 
-// v5 garment details: the v4 cuts, with the accent colour on collars, trims, linings and pockets.
-const crew5='M106 189C114 206 142 206 150 189';
-const rib5='M104 188C112 210 144 210 152 188L146 186C140 200 116 200 110 186Z';
-const dot5=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
-const V5_OUTFITS=[
- // Sweatshirt: accent rib collar and two chest stripes.
- {name:'圆领卫衣',draw:(p,w,lod)=>shape(rib5,p.accent,INK,w*.75)+(lod<2?line('M40 236C88 228 168 228 216 236',p.accent,6)+line('M86 196C80 210 76 226 74 230M170 196C176 210 180 226 182 230',mix(p.shirt,'#000000',.28),2.6):'')},
- // Shirt: accent collar points and buttons on the main colour.
- {name:'翻领衬衫',draw:(p,w,lod)=>{const c=mix(p.accent,'#FFFFFF',.2);return shape('M110 187L128 210L146 187Z',mix(p.shirt,'#000000',.25),'none')+line('M128 210V262',INK,w*.6)+shape('M108 184L128 210L106 214L96 196Z',c,INK,w*.75)+shape('M148 184L128 210L150 214L160 196Z',c,INK,w*.75)+(lod<2?dot5(132,226,2.6,c)+dot5(132,244,2.6,c):'')}},
- // Cardigan over an accent tee.
- {name:'开衫',draw:(p,w,lod)=>shape('M108 188L148 188L140 262L116 262Z',p.accent,INK,w*.75)+line(crew5,INK,w*.6)+line('M108 188C112 214 116 238 116 262M148 188C144 214 140 238 140 262',INK,w*.75)+(lod<2?dot5(145,222,2.6,INK)+dot5(143,242,2.6,INK):'')},
- // Blazer: light accent tee and an accent pocket square.
- {name:'西装外套',draw:(p,w,lod)=>{const tee=mix(p.accent,'#FFFFFF',.55),lap=mix(p.shirt,'#000000',.18);return shape('M108 188L148 188L136 262L120 262Z',tee,INK,w*.75)+line(crew5,INK,w*.6)+shape('M108 186L98 202L108 208L104 216L124 262L110 262L92 222L90 198Z',lap,INK,w*.75)+shape('M148 186L158 202L148 208L152 216L132 262L146 262L164 222L166 198Z',lap,INK,w*.75)+(lod<2?shape('M170 226L186 226L182 218Z',p.accent,INK,2.4):'')}},
- // Hoodie: accent hood lining and light drawstrings.
- {name:'连帽衫',draw:(p,w,lod)=>{const hood=mix(p.shirt,'#000000',.16),tip=mix(p.accent,'#FFFFFF',.35);return shape('M92 196C84 186 96 176 110 180L128 206L146 180C160 176 172 186 164 196C156 214 140 222 128 222C116 222 100 214 92 196Z',hood,INK,w*.75)+shape('M110 184L128 206L146 184C140 196 116 196 110 184Z',p.accent,'none')+(lod<2?line('M118 214V236M138 214V236',tip,3)+dot5(118,238,2.6,tip)+dot5(138,238,2.6,tip):'')}},
- // Turtleneck: the rolled collar in the accent colour.
- {name:'高领毛衣',draw:(p,w,lod)=>shape('M106 168C106 162 150 162 150 168L152 196C140 206 116 206 104 196Z',p.accent,INK,w*.75)+(lod<2?line('M114 172V198M122 172V202M130 172V202M138 172V202M146 172V198',mix(p.accent,'#000000',.25),2):'')},
- // T-shirt: accent rib collar and pocket.
- {name:'T 恤',draw:(p,w,lod)=>shape(rib5,p.accent,INK,w*.75)+(lod<2?shape('M160 220H184V236C178 242 166 242 160 236Z',p.accent,INK,2.6):'')},
+const HAIRSTYLES=[
+ // ======================== TIER 1 · 日常高频款 (0–7, ~64%) ========================
+ {name:'蓬松碎盖',ears:true,
+  back:'M68 128C63 102 68 68 90 50C110 38 146 38 166 50C188 68 193 102 188 128Z',
+  hatBack:HAT_BACK_SHORT,
+  front:'M72 126C65 112 63 95 70 82C62 79 65 69 75 65C69 59 76 50 88 49C86 41 96 36 106 42C116 33 136 32 152 38C150 42 148 45 145 47C158 43 171 45 176 52C173 56 170 59 167 61C180 62 189 71 187 82C193 90 191 108 184 126L179 126C179 112 177 98 172 89C164 95 154 96 144 84C146 91 146 96 144 100C128 92 108 86 92 85C84 94 79 109 77 126Z',
+  hatFront:HAT_TOP+'L179 124C178 112 176 100 171 92C163 97 154 97 145 89C146 94 146 98 144 101C128 94 108 89 92 88C84 96 79 110 77 124Z',
+  shadow:'M76 92C96 90 124 96 145 104C156 100 166 98 176 93V70H76Z',
+  hatShadow:'M76 94C96 92 124 98 145 105C156 101 166 99 176 95V76H76Z',
+  shade:'M154 45C173 53 184 72 184 98C180 82 170 67 153 57Z'},
+
+ {name:'侧分波波头',ears:false,rightEarOnly:true,
+  back:'M52 152C48 116 60 66 88 46C110 34 148 36 170 50C196 68 208 118 202 154C194 172 172 178 146 176L110 176C80 178 58 170 52 152Z',
+  hatBack:'M56 152C54 122 64 88 84 70C104 56 152 56 172 70C192 88 202 122 198 152C190 170 170 177 146 176H110C82 177 62 170 56 152Z',
+  front:'M54 150C50 112 62 62 92 43C116 31 152 34 174 52C196 70 206 114 200 150C195 166 181 173 168 170C177 158 182 142 182 124L182 114C174 96 162 82 151 70C134 90 110 102 82 106C76 122 76 144 85 164C90 172 72 172 60 162C56 158 55 154 54 150Z',
+  hatFront:'M57 150C54 120 64 86 84 70C104 56 152 56 172 70C192 86 201 120 197 150C192 165 180 172 168 170C177 158 182 142 182 124V114C174 100 163 90 152 82C134 96 110 105 82 108C76 123 76 144 85 164C88 171 72 171 61 162Z',
+  shadow:'M76 109C106 106 134 94 152 75C163 87 174 99 180 112V68H76Z',
+  hatShadow:'M76 111C106 108 134 98 152 85C163 94 174 103 180 114V76H76Z',
+  shade:'M56 118C53 138 58 156 70 166C78 170 85 168 83 158C76 141 76 122 81 106C67 108 60 112 56 118Z'},
+
+ {name:'清爽偏分短发',ears:true,
+  back:'M70 128C65 100 70 66 90 48C110 36 148 36 168 50C188 66 191 100 186 128Z',
+  hatBack:HAT_BACK_SHORT,
+  front:'M73 126C67 102 70 66 89 48C107 35 139 34 159 43C177 50 189 68 188 94C188 106 186 117 183 126H178C178 110 175 96 168 86C159 96 147 98 138 86C124 99 104 104 85 100C80 108 78 117 77 126Z',
+  hatFront:HAT_TOP+'L178 124C178 110 175 98 168 89C159 98 147 99 138 89C124 100 104 105 85 101C80 109 78 117 77 124Z',
+  shadow:'M76 103C98 107 122 102 138 90C148 101 162 100 176 90V70H76Z',
+  hatShadow:'M76 104C98 108 122 103 138 93C148 102 162 101 176 92V76H76Z',
+  shade:'M152 44C172 52 184 70 184 96C180 80 170 65 152 54Z'},
+
+ {name:'柔顺齐刘海短发',ears:false,
+  back:'M56 164C50 128 56 72 82 48C102 35 154 35 174 48C200 72 206 128 200 164C190 176 168 178 150 174H106C88 178 66 176 56 164Z',
+  hatBack:'M60 162C55 130 62 90 82 70C102 56 154 56 174 70C194 90 201 130 196 162C186 174 168 177 150 174H106C88 177 70 174 60 162Z',
+  front:'M60 160C53 124 59 68 84 46C104 34 152 34 172 46C197 68 203 124 196 160C189 169 178 166 176 152C180 132 180 110 175 93C162 98 148 98 136 96C135 91 133 86 130 83C122 95 104 98 81 93C76 110 76 132 80 152C78 166 67 169 60 160Z',
+  hatFront:'M62 160C57 128 63 88 84 70C104 56 152 56 172 70C193 88 199 128 194 160C188 168 178 166 176 152C180 132 180 110 175 95C162 99 148 99 136 97C135 93 133 89 130 86C122 96 104 99 81 95C76 110 76 132 80 152C78 166 68 168 62 160Z',
+  shadow:'M76 95C102 101 122 99 130 88C140 100 160 101 178 95V72H76Z',
+  hatShadow:'M76 96C102 102 122 100 130 91C140 101 160 102 178 96V76H76Z',
+  shade:'M59 116C56 138 60 154 69 164C76 166 80 160 80 148C76 132 76 114 80 98C68 102 62 108 59 116ZM197 116C200 138 196 154 187 164C180 166 176 160 176 148C180 132 180 114 176 98C188 102 194 108 197 116Z'},
+
+ {name:'自然长直发',ears:false,
+  back:'M50 236C46 190 48 104 72 56C90 36 166 36 184 56C208 104 210 190 206 236C196 244 180 240 174 228H82C76 240 60 244 50 236Z',
+  hatBack:'M54 234C50 190 54 114 76 74C94 56 162 56 180 74C202 114 206 190 202 234C192 242 180 239 174 228H82C76 239 64 242 54 234Z',
+  front:'M60 208C54 166 56 92 76 54C92 36 164 36 180 54C200 92 202 166 196 208C189 212 182 202 181 182C181 150 181 114 175 93C162 98 146 99 134 96C134 91 132 86 129 83C121 95 103 98 81 93C75 114 75 150 75 182C74 202 67 212 60 208Z',
+  hatFront:'M63 208C58 168 60 104 78 72C94 56 162 56 178 72C196 104 198 168 193 208C187 212 182 202 181 182C181 150 181 114 175 95C162 99 146 100 134 97C134 93 132 89 129 86C121 96 103 99 81 95C75 114 75 150 75 182C74 202 69 212 63 208Z',
+  shadow:'M76 95C102 101 122 99 130 88C140 100 160 101 178 95V72H76Z',
+  hatShadow:'M76 96C102 102 122 100 130 91C140 101 160 102 178 96V76H76Z',
+  shade:'M59 138C56 168 58 194 64 208C70 209 74 200 75 182V120C66 125 61 131 59 138ZM197 138C200 168 198 194 192 208C186 209 182 200 181 182V120C190 125 195 131 197 138Z'},
+
+ {name:'气质中分长发',ears:false,
+  back:'M50 234C45 188 48 104 72 56C90 36 166 36 184 56C208 104 211 188 206 234C196 242 180 238 174 226H82C76 238 60 242 50 234Z',
+  hatBack:'M54 232C50 188 54 114 76 74C94 56 162 56 180 74C202 114 206 188 202 232C192 240 180 237 174 226H82C76 237 64 240 54 232Z',
+  front:'M60 210C54 168 56 92 76 54C92 36 116 35 128 40C140 35 164 36 180 54C200 92 202 168 196 210C189 214 182 204 181 184C182 148 182 114 175 96C158 108 139 102 128 76C117 102 98 108 81 96C74 114 74 148 75 184C74 204 67 214 60 210Z',
+  hatFront:'M63 210C58 168 60 104 78 72C94 56 162 56 178 72C196 104 198 168 193 210C187 214 182 204 181 184C182 148 182 114 175 98C158 109 139 105 128 86C117 105 98 109 81 98C74 114 74 148 75 184C74 204 69 214 63 210Z',
+  shadow:'M76 99C96 110 116 104 128 82C140 104 160 110 180 99V70H76Z',
+  hatShadow:'M76 101C96 111 116 106 128 90C140 106 160 111 180 101V76H76Z',
+  shade:'M59 142C56 170 58 196 64 209C70 210 74 201 75 184V122C66 128 61 134 59 142ZM197 142C200 170 198 196 192 209C186 210 182 201 181 184V122C190 128 195 134 197 142Z'},
+
+ {name:'微卷云朵短发',ears:true,
+  back:'M78 162C66 156 62 140 66 124C54 108 56 84 70 70C74 50 96 36 128 36C160 36 182 50 186 70C200 84 202 108 190 124C194 140 190 156 178 162L170 144H86Z',
+  hatBack:HAT_BACK_SHORT,
+  front:'M73 128C61 118 56 102 64 88C58 74 66 56 82 50C92 36 116 32 138 37C156 34 176 44 182 60C196 70 200 88 192 102C197 112 192 124 183 128L178 128C178 112 175 98 168 90C156 96 144 92 136 79C127 72 118 74 114 84C102 84 91 88 84 96C79 105 78 116 78 128Z',
+  hatFront:HAT_TOP+'L178 124C177 110 174 99 168 92C156 97 144 94 136 85C127 80 118 81 114 88C102 88 91 91 84 98C79 106 78 115 78 124Z',
+  shadow:'M76 98C90 90 104 88 116 88C124 80 134 82 142 92C154 98 166 98 178 92V70H76Z',
+  hatShadow:'M76 100C90 93 104 91 116 91C124 85 134 86 142 94C154 99 166 99 178 94V76H76Z',
+  shade:'M134 52C146 50 158 58 160 72C168 74 174 82 172 92C164 86 154 84 144 76C138 66 135 58 134 52Z'},
+
+ {name:'帅气前刺短发',ears:true,
+  back:'M69 126C64 98 70 64 90 48C110 36 146 36 166 48C186 64 192 98 187 126Z',
+  hatBack:HAT_BACK_SHORT,
+  front:'M73 124C67 104 68 82 76 66C72 58 80 48 92 46C96 34 112 30 126 36C136 28 152 30 160 40C174 42 184 52 184 66C192 78 191 102 183 124H178C178 106 173 90 162 82C150 76 136 76 124 82C116 92 106 96 96 88C84 94 78 108 78 124Z',
+  hatFront:HAT_TOP+'L178 122C177 106 171 92 160 86C146 82 114 84 96 92C84 97 79 108 78 122Z',
+  shadow:'M76 96C88 86 100 94 114 90C132 80 154 80 178 94V68H76Z',
+  hatShadow:'M76 98C96 88 152 86 178 96V76H76Z',
+  shade:'M152 44C172 52 184 70 184 96C178 80 168 65 150 55Z'},
+
+ // ======================== TIER 2 · 常见人气款 (8–13, ~26%) ========================
+ {name:'元气高丸子',ears:true,bun:true,
+  back:'M70 128C65 96 76 60 102 48C118 42 138 42 154 48C180 60 191 96 186 128Z',
+  hatBack:HAT_BACK_SHORT,
+  bunPath:'M100 37C100 24 112 16 128 16C144 16 156 24 156 37C156 50 144 56 128 56C112 56 100 50 100 37Z',
+  bunCrease:'M108 38C120 32 138 32 148 38',
+  front:'M72 126C66 94 77 56 104 45C120 40 136 40 152 45C179 56 190 94 184 126H179C179 102 164 76 128 76C92 76 77 102 77 126Z',
+  hatFront:HAT_TOP+'L179 124C178 103 163 82 128 82C93 82 78 103 77 124Z',
+  shadow:'M76 106C88 84 108 79 128 79C148 79 168 84 180 106V70H76Z',
+  hatShadow:'M76 108C88 88 108 84 128 84C148 84 168 88 180 108V76H76Z',
+  shade:''},
+
+ {name:'活力高马尾',ears:true,
+  back:'M150 48C178 32 212 44 218 82C222 108 214 136 218 158C208 166 194 162 188 148C192 126 192 98 184 76ZM70 128C65 98 74 62 98 48C116 40 140 40 158 48C182 62 191 98 186 128Z',
+  hatBack:HAT_BACK_SHORT+'M166 96C190 98 208 116 212 144C214 158 204 168 192 164C194 144 192 122 182 108Z',
+  bunTie:'M162 48C170 41 181 43 185 52C179 59 168 59 162 48Z',
+  front:'M72 126C66 96 74 60 96 46C114 37 142 37 160 46C182 60 190 96 184 126H178C178 108 174 94 166 86C154 98 136 101 122 92C108 102 92 103 82 96C78 105 77 115 77 126Z',
+  hatFront:HAT_TOP+'L178 124C177 109 173 96 166 89C154 99 136 102 122 94C108 103 92 104 82 98C78 106 77 115 77 124Z',
+  shadow:'M76 99C92 106 110 104 122 95C138 104 156 101 176 90V70H76Z',
+  hatShadow:'M76 101C92 107 110 105 122 97C138 105 156 102 176 92V76H76Z',
+  shade:'M154 48C172 58 183 76 183 102C178 84 168 68 152 57Z'},
+
+ {name:'慵懒大波浪',ears:false,
+  back:'M46 232C38 204 50 176 44 148C38 112 52 68 78 48C98 36 158 36 178 48C204 68 218 112 212 148C206 176 218 204 210 232C198 242 182 238 174 226H82C74 238 58 242 46 232Z',
+  hatBack:'M50 230C42 204 52 176 48 148C44 120 56 90 76 72C96 56 160 56 180 72C200 90 212 120 208 148C204 176 214 204 206 230C195 240 181 237 174 226H82C75 237 61 240 50 230Z',
+  front:'M56 214C48 188 58 162 54 136C50 100 62 62 84 46C104 35 152 35 172 46C194 62 206 100 202 136C198 162 208 188 200 214C191 218 182 208 182 188C186 162 184 134 178 112C176 100 172 92 166 86C150 102 128 106 106 94C96 102 86 104 78 98C72 122 70 154 74 188C74 208 65 218 56 214Z',
+  hatFront:'M59 214C51 188 60 162 56 136C54 110 64 86 80 72C96 56 160 56 176 72C192 86 202 110 200 136C196 162 205 188 197 214C189 218 182 208 182 188C186 162 184 134 178 112C176 102 172 95 166 90C150 104 128 107 106 96C96 103 86 105 78 100C72 122 70 154 74 188C74 208 67 218 59 214Z',
+  shadow:'M76 101C90 107 100 104 108 97C130 109 152 105 176 90V70H76Z',
+  hatShadow:'M76 102C90 108 100 105 108 99C130 110 152 106 176 92V76H76Z',
+  shade:'M55 142C62 158 64 176 56 196C54 205 56 212 62 214C69 214 73 204 74 188C76 168 74 148 70 132C62 134 57 137 55 142ZM201 142C194 158 192 176 200 196C202 205 200 212 194 214C187 214 183 204 182 188C180 168 182 148 186 132C194 134 199 137 201 142Z'},
+
+ {name:'利落背头',ears:true,
+  back:'M70 126C65 98 72 62 92 46C112 34 148 34 168 48C186 62 191 98 186 126Z',
+  hatBack:HAT_BACK_SHORT,
+  front:'M73 124C67 102 68 74 82 54C96 36 124 31 150 36C174 41 189 60 188 92C188 105 186 116 183 124H178C177 102 168 82 144 76C122 72 96 78 82 96C78 104 77 114 77 124Z',
+  hatFront:HAT_TOP+'L178 122C176 104 166 86 142 82C118 79 94 84 82 98C78 106 77 114 77 122Z',
+  shadow:'M76 99C92 81 120 75 146 79C164 82 175 94 180 108V68H76Z',
+  hatShadow:'M76 101C92 86 120 82 146 85C164 87 175 97 180 109V76H76Z',
+  shade:'M90 66C112 52 144 50 170 64C180 70 184 82 184 100C178 84 166 72 146 67C122 62 100 66 84 78Z'},
+
+ {name:'极简寸头',ears:true,
+  back:'M72 122C69 90 82 54 128 54C174 54 187 90 184 122Z',
+  hatBack:HAT_BACK_SHORT,
+  front:'M73 120C69 86 84 50 128 50C172 50 187 86 183 120H179C177 94 162 74 128 74C94 74 79 94 77 120Z',
+  hatFront:HAT_TOP+'L179 120C177 98 162 82 128 82C94 82 79 98 77 120Z',
+  shadow:'M76 104C88 80 108 76 128 76C148 76 168 80 180 104V68H76Z',
+  hatShadow:'M76 106C88 86 108 84 128 84C148 84 168 86 180 106V76H76Z',
+  shade:''},
+
+ {name:'复古羊毛卷',ears:false,
+  back:'M48 168C38 148 44 126 42 106C38 78 56 48 84 38C112 28 144 28 172 38C200 48 218 78 214 106C212 126 218 148 208 168C196 180 176 180 164 172H92C80 180 60 180 48 168Z',
+  hatBack:'M52 166C44 148 48 128 48 108C48 86 64 68 86 58C110 52 146 52 170 58C192 68 208 86 208 108C208 128 212 148 204 166C192 178 176 178 164 172H92C80 178 64 178 52 166Z',
+  front:'M54 162C44 144 50 124 48 104C44 76 62 46 88 38C112 30 144 30 168 38C194 46 212 76 208 104C206 124 212 144 202 162C192 170 180 166 178 152C182 132 180 110 174 94C162 102 148 100 138 92C128 102 114 102 104 92C94 100 84 100 78 94C74 112 74 132 78 152C76 166 64 170 54 162Z',
+  hatFront:'M56 162C48 144 52 124 52 106C52 86 66 68 86 60C110 54 146 54 170 60C190 68 204 86 204 106C204 124 208 144 200 162C190 169 180 166 178 152C182 132 180 110 174 96C162 103 148 101 138 94C128 103 114 103 104 94C94 101 84 101 78 96C74 112 74 132 78 152C76 166 66 169 56 162Z',
+  shadow:'M76 96C88 103 98 102 104 95C114 104 128 104 138 95C148 103 164 104 178 96V72H76Z',
+  hatShadow:'M76 98C88 104 98 103 104 97C114 105 128 105 138 97C148 104 164 105 178 98V76H76Z',
+  shade:'M54 118C50 136 54 152 64 162C72 164 76 158 76 146C72 130 72 114 76 98C64 102 57 109 54 118ZM202 118C206 136 202 152 192 162C184 164 180 158 180 146C184 130 184 114 180 98C192 102 199 109 202 118Z'},
+
+ // ======================== TIER 3 · 个性低频款 (14–19, ~10%) ========================
+ {name:'层次狼尾',ears:true,
+  back:'M48 188C60 178 66 160 62 140C56 112 60 72 80 50C98 36 158 36 176 50C196 72 200 112 194 140C190 160 196 178 208 188C194 194 180 188 174 176H82C76 188 62 194 48 188Z',
+  hatBack:'M52 188C62 178 68 160 65 140C61 116 66 90 80 72C96 56 160 56 176 72C190 90 195 116 191 140C188 160 194 178 204 188C192 194 180 188 174 176H82C76 188 64 194 52 188Z',
+  front:'M71 132C64 110 64 76 80 52C96 36 160 36 176 52C192 76 192 110 185 132L178 128C177 110 174 96 167 88C156 100 142 102 132 90C120 102 102 104 86 94C80 104 78 116 78 128Z',
+  hatFront:HAT_TOP+'L178 124C177 109 174 97 167 90C156 101 142 103 132 93C120 103 102 105 86 96C80 105 78 115 78 124Z',
+  shadow:'M76 98C94 107 116 105 132 94C144 105 160 103 176 92V70H76Z',
+  hatShadow:'M76 100C94 108 116 106 132 96C144 106 160 104 176 94V76H76Z',
+  shade:'M154 46C174 56 186 76 186 104C181 84 170 68 153 56Z'},
+
+ {name:'公主姬发式',ears:false,
+  back:'M48 238C44 192 46 106 70 58C88 36 168 36 186 58C210 106 212 192 208 238C196 244 182 240 176 228H80C74 240 60 244 48 238Z',
+  hatBack:'M52 236C48 192 52 114 74 74C92 56 164 56 182 74C204 114 208 192 204 236C194 242 182 239 176 228H80C74 239 62 242 52 236Z',
+  front:'M60 164L58 108C60 76 70 54 84 44C102 34 154 34 172 44C186 54 196 76 198 108L196 164H176C178 142 178 116 175 94C146 98 110 98 81 94C78 116 78 142 80 164Z',
+  hatFront:'M62 164L61 110C63 86 72 70 84 62C102 54 154 54 172 62C184 70 193 86 195 110L194 164H176C178 142 178 116 175 96C146 100 110 100 81 96C78 116 78 142 80 164Z',
+  shadow:'M76 96C110 101 146 101 180 96V72H76Z',
+  hatShadow:'M76 98C110 102 146 102 180 98V76H76Z',
+  shade:'M60 118L61 164H78C76 144 76 122 78 102C68 106 62 111 60 118ZM196 118L195 164H178C180 144 180 122 178 102C188 106 194 111 196 118Z'},
+
+ {name:'俏皮双丸子',ears:true,bun:true,
+  back:'M70 128C65 96 76 60 102 48C118 42 138 42 154 48C180 60 191 96 186 128Z',
+  hatBack:HAT_BACK_SHORT,
+  bunPath:'M56 52C56 38 66 29 79 29C92 29 101 38 101 51C101 64 91 73 78 73C65 73 56 65 56 52ZM200 52C200 38 190 29 177 29C164 29 155 38 155 51C155 64 165 73 178 73C191 73 200 65 200 52Z',
+  bunCrease:'M64 48C72 42 84 43 90 50M166 50C172 43 184 42 192 48',
+  front:'M72 126C66 96 75 58 100 46C116 39 140 39 156 46C181 58 190 96 184 126H178C178 108 175 95 168 88C156 100 140 102 128 91C116 102 100 100 88 88C81 95 78 108 78 126Z',
+  hatFront:HAT_TOP+'L178 124C177 109 174 97 168 90C156 101 140 103 128 93C116 103 100 101 88 90C81 97 78 109 78 124Z',
+  shadow:'M76 92C92 104 112 105 128 94C144 105 164 104 180 92V70H76Z',
+  hatShadow:'M76 94C92 105 112 106 128 96C144 106 164 105 180 94V76H76Z',
+  shade:''},
+
+ {name:'灵动双马尾',ears:true,
+  back:'M72 86C44 84 32 116 38 156C40 182 32 208 44 224C56 224 64 212 66 192C70 166 68 138 72 116ZM184 86C212 84 224 116 218 156C216 182 224 208 212 224C200 224 192 212 190 192C186 166 188 138 184 116ZM70 128C65 98 74 62 98 48C116 40 140 40 158 48C182 62 191 98 186 128Z',
+  hatBack:HAT_BACK_SHORT+'M72 104C48 106 36 130 40 162C42 184 36 208 46 222C58 222 65 210 67 190ZM184 104C208 106 220 130 216 162C214 184 220 208 210 222C198 222 191 210 189 190Z',
+  bunTie:'M60 88C54 80 64 74 72 84C69 93 63 94 60 88ZM196 88C202 80 192 74 184 84C187 93 193 94 196 88Z',
+  front:'M72 126C66 96 75 58 100 46C116 39 140 39 156 46C181 58 190 96 184 126H178C177 108 174 94 167 88C154 98 140 99 130 93C129 88 127 85 125 83C116 96 100 99 84 92C79 102 78 114 78 126Z',
+  hatFront:HAT_TOP+'L178 124C177 108 174 96 167 90C154 99 140 100 130 95C129 90 127 88 125 86C116 97 100 100 84 94C79 103 78 114 78 124Z',
+  shadow:'M76 95C96 102 114 100 126 88C138 101 158 101 178 92V70H76Z',
+  hatShadow:'M76 97C96 103 114 101 126 91C138 102 158 102 178 94V76H76Z',
+  shade:'M154 46C172 56 183 76 183 102C178 84 168 68 152 56Z'},
+
+ {name:'温柔侧麻花',ears:true,
+  back:'M62 158C54 126 60 76 82 52C100 38 156 38 174 52C192 74 194 110 184 136C178 150 166 154 154 150L92 156C80 166 68 166 62 158Z',
+  hatBack:'M64 156C58 128 64 92 82 72C98 56 158 56 174 72C188 90 190 116 183 136C177 150 166 154 154 150L92 156C80 165 70 165 64 156Z',
+  braid:'M66 154C57 162 58 176 69 182C79 176 80 163 72 154ZM73 173C83 180 83 194 72 201C62 195 62 181 73 173ZM69 193C59 200 60 214 71 221C81 215 81 201 69 193ZM74 213C66 223 68 237 78 244C86 236 86 222 74 213Z',
+  braidTie:'M66 213C72 209 80 209 85 213C82 218 69 218 66 213Z',
+  front:'M66 154C58 122 62 74 82 50C100 36 156 36 174 50C190 70 192 102 184 126H178C177 108 174 95 167 88C154 102 138 100 128 84C116 102 98 104 83 94C76 112 76 134 80 150C76 158 70 160 66 154Z',
+  hatFront:'M68 154C62 126 66 92 82 72C98 56 158 56 174 72C186 88 188 108 183 126H178C177 109 174 97 167 90C154 103 138 102 128 89C116 104 98 105 83 96C76 113 76 134 80 150C76 158 71 159 68 154Z',
+  shadow:'M76 97C94 107 114 104 128 88C140 103 158 105 176 92V70H76Z',
+  hatShadow:'M76 99C94 108 114 106 128 93C140 104 158 106 176 94V76H76Z',
+  shade:'M154 46C174 56 184 76 184 104C179 84 168 68 152 56Z'},
+
+ {name:'赛博斜刘海',ears:true,
+  back:'M66 140C62 108 68 66 92 48C114 36 152 38 172 54C190 72 192 108 186 134Z',
+  hatBack:HAT_BACK_SHORT,
+  front:'M64 158C56 126 62 72 88 46C112 30 154 34 176 54C190 68 192 98 184 126H178C177 106 172 90 160 82C136 96 108 112 78 122C76 138 74 152 64 158Z',
+  hatFront:HAT_TOP+'L178 124C176 106 171 92 160 86C136 98 108 112 78 122C76 136 74 150 66 156Z',
+  shadow:'M76 124C108 114 136 98 162 84L178 94V70H76Z',
+  hatShadow:'M76 124C108 114 136 100 162 88L178 96V76H76Z',
+  shade:'M62 102C58 124 60 144 66 156C73 152 75 138 77 120C70 112 66 106 62 102Z'},
 ];
 
-// v5 sunglasses: four classic, generic frames worn like the v4 glasses (front layer, head frame,
-// lenses centred on the eyes at x 106 / 150, y 130). Each lens is drawn once in local coordinates
-// for the viewer's left lens (outer side toward -x) and mirrored for the right one.
-const V5_SUNGLASSES=['方框墨镜','飞行员墨镜','眉框墨镜','圆框墨镜'];
-const TINT='#2B3440';
-const shadeGlint=lod=>lod<2?line('M5 -2L9 -6','#FFFFFF',2.2,' opacity=".7"'):'';
-const pair=body=>`<g transform="translate(106 130)">${body}</g><g transform="translate(150 130) scale(-1 1)">${body}</g>`;
-// Lens outlines in local coordinates; also used to clip the lens mark.
-const V5_LENSES=[
- // Trapezoid: slightly upswept outer corner, narrowing toward the bottom.
- 'M-18 -14C-12 -13 8 -12 16 -11L14 9C13 12 10 13 7 13L-8 13C-12 13 -14 11 -15 8Z',
- // Aviator teardrop: wide at the top, drooping toward the nose.
- 'M-16 -10C-12 -14 10 -14 15 -10C18 -6 16 6 9 12C4 16 -6 15 -11 9C-16 3 -18 -6 -16 -10Z',
- // Browline: a rounded lens under the brow bar.
- 'M-16 -9L16 -9C17 0 15 9 8 12C2 14 -6 14 -11 11C-16 7 -17 -2 -16 -9Z',
- // Round.
- 'M-15 0A15 15 0 1 0 15 0A15 15 0 1 0 -15 0Z',
-];
-const STYLES=[
- // Thick acetate: dark tint, heavy top bar with the outer end flicked up.
- lod=>pair(`<path d="${V5_LENSES[0]}" fill="${TINT}" fill-opacity=".92" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/>`+line('M-20 -16C-12 -13 4 -12 18 -11',INK,6.4)+shadeGlint(lod))+
-  line('M123 121C126 118 130 118 133 121M88 121L70 118M168 121L186 118',INK,3.4),
- // Thin metal rim, brown gradient tint, double bridge.
- lod=>'<defs><linearGradient id="fuli-avatar-aviator-tint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2A20" stop-opacity=".95"/><stop offset="1" stop-color="#8A6A50" stop-opacity=".8"/></linearGradient></defs>'+
-  pair(`<path d="${V5_LENSES[1]}" fill="url(#fuli-avatar-aviator-tint)" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`+shadeGlint(lod))+
-  line('M121 119H135M122 127C126 124 130 124 134 127M90 122L70 119M166 122L186 119',INK,2.2),
- // Thick dark brow bar, thin metal rim round the lower half, dark green tint.
- lod=>pair(`<path d="${V5_LENSES[2]}" fill="#2E4A40" fill-opacity=".9"/>`+line('M-16 -7C-17 0 -15 8 -9 12C-3 14 4 14 9 12C15 8 17 0 16 -7','#8F99A1',1.8)+
-  `<path d="M-18 -13C-10 -15 10 -15 18 -12L17 -6C10 -9 -10 -9 -17 -6Z" fill="${INK}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`+shadeGlint(lod))+
-  line('M124 120C127 118 129 118 132 120M88 120L70 117M168 120L186 117',INK,3),
- // Thin round frames.
- lod=>pair(`<path d="${V5_LENSES[3]}" fill="${TINT}" fill-opacity=".92" stroke="${INK}" stroke-width="3.6"/>`+shadeGlint(lod))+
-  line('M121 128C125 124 131 124 135 128M91 126L70 122M165 126L186 122',INK,3.4),
-];
-function v5Sunglasses(index,lod){return `<g data-part="sunglasses" data-style="${index}">`+STYLES[index](lod)+'</g>';}
-
-// The rare mask is Jevons' own cat drawing (his avatar): the whole cat, head and body, cut from the
-// original at 120 x 106 px with a transparent background and embedded as a PNG data URL.
-// Generated from the cut-out; do not edit by hand.
-const RARE_CAT_PNG='data:image/png;base64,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';
-
-// v5 masks: pushed up onto the upper left of the head, resting on the hair at the side. The long
-// axis runs from upper right (forehead) down to lower left (chin) at about 38 degrees, and the
-// face is turned toward the upper left in a 3/4 view: the oval is squeezed across its width, the
-// features shift toward the far side, and the far eye is smaller and narrower than the near one.
-// It never reaches the eyes (lowest point head-frame x < 72) and stays inside the canvas (y >= 27).
-const MASK_OVAL='M0 -30C17 -30 24 -14 23 2C22 20 12 30 0 30C-12 30 -22 20 -23 2C-24 -14 -17 -30 0 -30Z';
-const maskPath=(d,fill,w)=>`<path d="${d}" fill="${fill}" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const holes=pts=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="${INK}"/>`).join('');
-const EAR_L='M-21 -12L-17 -36L-4 -26Z',EAR_R='M21 -12L17 -36L4 -26Z';
-const INNER_EARS='<path d="M-16 -20L-15.5 -30L-8.5 -25.5ZM16 -20L15.5 -30L8.5 -25.5Z" fill="#E8A0A8"/>';
-const catEye=fill=>`<ellipse cx="0" cy="0" rx="5" ry="3.2" transform="rotate(-8)" fill="${fill}"/><ellipse cx="0" cy="0" rx="2" ry="2.6" fill="${INK}"/>`;
-const catMid=lod=>'<path d="M-2.8 5H2.8L0 8.6Z" fill="#E58C9A"/>'+line('M-5 11C-3 14 -1 14 0 11C1 14 3 14 5 11',INK,1.8)+
- (lod<2?line('M-11 8L-22 5M-11 11.5L-22 12.5M11 8L22 5M11 11.5L22 12.5',INK,1.6):'');
-// Each mask has a base (outline, ears, patches; not shifted), one eye drawn for the near (right)
-// side at the origin and mirrored for the far side, and mid features on the centre line.
-const V5_MASKS=[
- {name:'冰球面具',en:'Hockey mask',
-  base:w=>maskPath(MASK_OVAL,'#F1ECE1',w),
-  eye:()=>`<path d="M-6 3C-4 -4 3 -6 6 -1C5 4 -2 6 -6 3Z" fill="${INK}"/>`,
-  mid:lod=>lod<2?holes([[-8,-21],[0,-23],[8,-21],[-4,-15],[4,-15],[-16,7],[-11,11],[11,11],[16,7],[-6,19],[0,21],[6,19]])+line('M0 -2V9M-4 12L-2.5 15.5M4 12L2.5 15.5',mix('#F1ECE1','#000000',.35),1.8):''},
- {name:'小丑面具',en:'Clown mask',
-  base:w=>maskPath(MASK_OVAL,'#FBF8F2',w),
-  eye:()=>`<path d="M0 -11L4.5 0L0 11L-4.5 0Z" fill="#6E9BD6"/><ellipse cx="0" cy="0" rx="2.4" ry="3.2" fill="${INK}"/>`,
-  mid:lod=>maskPath('M-15 9C-9 22 9 22 15 9C9 15 -9 15 -15 9Z','#D9534F',2)+`<circle cx="0" cy="3" r="5.4" fill="#D9534F" stroke="${INK}" stroke-width="2.4"/>`+(lod<2?'<circle cx="-1.6" cy="1.4" r="1.5" fill="#FFFFFF"/>':'')},
- {name:'英雄面具',en:'Silver hero mask',
-  base:w=>maskPath(MASK_OVAL,'#C7CCD2',w),
-  eye:lod=>`<ellipse cx="0" cy="0" rx="8.2" ry="5.4" transform="rotate(-22)" fill="#FFE7A1" stroke="${INK}" stroke-width="2.4"/>`+(lod<2?'<ellipse cx="0" cy="0" rx="3.4" ry="1.8" transform="rotate(-22)" fill="#FFFBEA"/>'+line('M-5 -17C-1 -17 4 -15 8 -9',mix('#C7CCD2','#000000',.3),1.8):''),
-  mid:lod=>maskPath('M-2.6 -30L2.6 -30L2 -8L-2 -8Z','#E7EAEE',2)+(lod<2?line('M-7 16H7',INK,2.4):'')},
- // Silver shaded cat: a soft radial shade from silvery white to grey at the edges and ear tips.
- // The gradient ids are shared by every silver cat on a page; all copies are identical.
- {name:'银渐层猫面具',en:'Silver cat mask',
-  base:w=>'<defs><radialGradient id="fuli-avatar-silver-cat" cx="0.5" cy="0.55" r="0.62"><stop offset="0.45" stop-color="#F4F5F6"/><stop offset="1" stop-color="#9EA4AB"/></radialGradient>'+
-   '<linearGradient id="fuli-avatar-silver-ear" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E9EBED"/><stop offset="1" stop-color="#7E858D"/></linearGradient></defs>'+
-   maskPath(EAR_L,'url(#fuli-avatar-silver-ear)',w)+maskPath(EAR_R,'url(#fuli-avatar-silver-ear)',w)+INNER_EARS+maskPath(MASK_OVAL,'url(#fuli-avatar-silver-cat)',w),
-  eye:()=>catEye('#4FA392'),mid:catMid},
- // Bi-colour cat: white with a bold orange patch over the far ear and around the far eye.
- {name:'两花猫面具',en:'Bi-colour cat mask',
-  base:w=>{const patch='#D98A3D';return maskPath(EAR_L,patch,w)+maskPath(EAR_R,'#FBF8F2',w)+'<path d="M16 -20L15.5 -30L8.5 -25.5Z" fill="#E8A0A8"/>'+
-   `<path d="${MASK_OVAL}" fill="#FBF8F2"/>`+`<path d="M-23 2C-24 -14 -17 -30 0 -30C1 -24 -1 -17 -3 -12C-2 -5 -4 1 -9 4C-14 6 -20 6 -23 2Z" fill="${patch}"/>`+
-   `<path d="${MASK_OVAL}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`;},
-  eye:()=>catEye('#E2B23A'),mid:catMid},
-];
-// The rare mask is Jevons' own cat drawing grown into a plain white oval: no outline, the picture's
-// edges fade through a soft radial alpha mask so its white fur flows into the white base, and a
-// very soft drop shadow lifts the oval off the hair. No eye holes, so the drawing stays whole.
-// The ids are shared by every copy on a page; all copies are identical.
-const CAT_DEFS='<defs><clipPath id="fuli-avatar-cat-oval"><path d="'+MASK_OVAL+'"/></clipPath>'+
- '<radialGradient id="fuli-avatar-cat-fade" cx="0.5" cy="0.45" r="0.55"><stop offset="0.62" stop-color="#FFFFFF"/><stop offset="1" stop-color="#000000"/></radialGradient>'+
- '<mask id="fuli-avatar-cat-mask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#fuli-avatar-cat-fade)"/></mask>'+
- '<filter id="fuli-avatar-cat-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0.6" dy="1.2" stdDeviation="1.6" flood-color="#22303D" flood-opacity=".22"/></filter></defs>';
-const V5_RARE_MASK={name:'愁眉猫面具',en:'Worried cat mask',
- picture:()=>CAT_DEFS+`<path d="${MASK_OVAL}" fill="#FFFFFF" filter="url(#fuli-avatar-cat-shadow)"/>`+
-  `<g clip-path="url(#fuli-avatar-cat-oval)"><image href="${RARE_CAT_PNG}" x="-25" y="-22" width="50" height="44.17" preserveAspectRatio="none" transform="rotate(-15)" mask="url(#fuli-avatar-cat-mask)"/></g>`};
-// 3/4 view: width squeezed, features shifted toward the far (left, -x) side, far eye mirrored and
-// smaller. Drawn in the head frame over the fringe; outline width is divided by the 1.2 scale.
-const TURN='scale(.78 1)',SHIFT=-3.5;
-function v5MaskMarkup(index,w,lod){
- const m=index<V5_MASKS.length?V5_MASKS[index]:V5_RARE_MASK,ey=-5,mw=Math.round(w/1.2*100)/100;
- const place='<g data-part="mask" data-style="'+index+'"><g transform="translate(70 76) rotate(38) scale(1.2)">';
- // A picture cannot move its own features; the oval takes the same squeeze as the other masks.
- if(m.picture)return place+`<g transform="${TURN}">${m.picture()}</g></g></g>`;
- const far=`<g transform="translate(${-9.5+SHIFT} ${ey}) scale(-.7 .86)">${m.eye(lod)}</g>`,near=`<g transform="translate(${9.5+SHIFT/2} ${ey}) scale(1.04 1)">${m.eye(lod)}</g>`;
- return place+`<g transform="${TURN}">`+
-  m.base(mw,lod)+far+near+`<g transform="translate(${SHIFT} 0)">${m.mid(lod)}</g></g></g></g>`;
+function hairBackMarkup(style,hair,accent,hasHat,lod){
+ const backD=hasHat?style.hatBack:style.back;
+ let s=fill(backD,hair.shade);
+ if(!hasHat){
+  if(style.bunPath){
+   s+=fill(style.bunPath,hair.shade);
+   if(lod<2&&style.bunCrease)s+=stroke(style.bunCrease,hair.base,2.6,' opacity=".55"');
+  }
+  if(style.bunTie)s+=fill(style.bunTie,accent);
+ }
+ return s;
 }
 
-// The official FULI wordmark (dist/brand/fuli-wordmark-en.svg): four paths, F U L I, in a 750 x 200
-// box (the brand file adds 16 px padding). Copied verbatim from the brand file; do not edit by hand.
-const FULI_WORDMARK=Object.freeze([
- 'M 5 0 L 193 0 A 5 5 0 0 1 198 5 L 198 37 A 5 5 0 0 1 193 42 L 51.5 42 A 3.5 3.5 0 0 0 48 45.5 L 48 79.5 A 3.5 3.5 0 0 0 51.5 83 L 165 83 A 5 5 0 0 1 170 88 L 170 118 A 5 5 0 0 1 165 123 L 51.5 123 A 3.5 3.5 0 0 0 48 126.5 L 48 195 A 5 5 0 0 1 43 200 L 5 200 A 5 5 0 0 1 0 195 L 0 5 A 5 5 0 0 1 5 0 Z',
- 'M 231 0 L 269 0 A 5 5 0 0 1 274 5 L 274 110 C 274 145.5, 297 160.0, 338 160.0 C 379 160.0, 402 145.5, 402 110 L 402 5 A 5 5 0 0 1 407 0 L 445 0 A 5 5 0 0 1 450 5 L 450 113 C 450 173.5, 404 203.5, 338 203.5 C 272 203.5, 226 173.5, 226 113 L 226 5 A 5 5 0 0 1 231 0 Z',
- 'M 493 0 L 531 0 A 5 5 0 0 1 536 5 L 536 153.5 A 3.5 3.5 0 0 0 539.5 157 L 669 157 A 5 5 0 0 1 674 162 L 674 195 A 5 5 0 0 1 669 200 L 493 200 A 5 5 0 0 1 488 195 L 488 5 A 5 5 0 0 1 493 0 Z',
- 'M 707 0 L 745 0 A 5 5 0 0 1 750 5 L 750 195 A 5 5 0 0 1 745 200 L 707 200 A 5 5 0 0 1 702 195 L 702 5 A 5 5 0 0 1 707 0 Z'
-]);
+function hairFrontMarkup(hairIdx,style,hair,accent,hasHat,lod,uid,cyberNeon=''){
+ const mass=hasHat?style.hatFront:style.front;
+ let s='';
+ if(style.braid){
+  s+=fill(style.braid,hair.base);
+  if(style.braidTie)s+=fill(style.braidTie,accent);
+ }
+ if(!hasHat&&lod<2&&(style.shade||cyberNeon)){
+  const clipId=`fuli-hf-${uid}-${hairIdx}`;
+  s+=`<defs><clipPath id="${clipId}"><path d="${mass}"/></clipPath></defs>`;
+  s+=fill(mass,hair.base);
+  s+=`<g clip-path="url(#${clipId})">`;
+  if(style.shade)s+=fill(style.shade,hair.shade,' opacity=".55"');
+  if(cyberNeon)s+=fill('M84 62C106 54 148 54 172 64L168 70C146 61 108 61 88 68Z',cyberNeon,' opacity=".38"');
+  s+='</g>';
+ }else{
+  s+=fill(mass,hair.base);
+ }
+ return s;
+}
 
-// v5 site signature: a tiny, low-contrast line of text worked into the design like a maker's mark.
-// It reads as texture at normal size and only becomes legible when zoomed. Placement comes from its
-// own seed namespace, so it never shifts trait draws; about a third of seeds carry none. It only
-// sits on a part the character has, in that part's own colour, and never on the face.
-const SIG='有点.意思.com';
-// Garments with a plain chest: sweatshirt, hoodie, turtleneck, T-shirt.
-const PLAIN_CHEST=[0,4,5,6],MARK_HOODIE=4,MARK_BEANIE=4;
-const V5_MARK_NONE=1/3;
-// The spots that fit these traits, all on clothing or the background. frame: up the background
-// edge; chest: under the pocket; label: a sewn tab on the right sleeve; seam: along the left
-// shoulder's outline; cord: printed down a hoodie drawstring; hat: a woven tag on the beanie cuff.
-function v5MarkSpots(t){
- const spots=['frame','label','seam'];
- if(PLAIN_CHEST.includes(t.outfit))spots.push('chest');
- if(t.outfit===MARK_HOODIE)spots.push('cord');
- if(t.accessory===MARK_BEANIE)spots.push('hat');
- return spots;
-}
-function v5MarkPlace(seed,t){
- const random=seededRng('mark:',String(seed)),skip=random(),pick=random();
- if(skip<V5_MARK_NONE)return null;
- const spots=v5MarkSpots(t);
- return spots[Math.floor(pick*spots.length)];
-}
-const lum=hex=>{const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));return .299*r+.587*g+.114*b;};
-// A shade a little darker (or lighter, on dark cloth) than what it sits on.
-const tone=(hex,k)=>lum(hex)>110?mix(hex,'#000000',k):mix(hex,'#FFFFFF',k);
-const sig=(attrs,fill,size)=>`<text ${attrs} font-family="sans-serif" font-size="${size}" text-anchor="middle" dominant-baseline="central" fill="${fill}">${SIG}</text>`;
-// The left shoulder of the garment outline (the first curve of V4_BODY), from the collar to the arm.
-const SEAM='M110 188C84 190 56 198 42 216';
-// A separate lens etching: about one sunglasses wearer in seven gets the FULI wordmark etched in the viewer's
-// left lens, near its top outer corner, slanted with the top rim and clipped to the lens so it never
-// touches the frame. Its own seed namespace keeps it independent of the site mark above.
-const V5_ETCH_RATE=0.15;
-const v5LensEtch=(seed,t)=>t.accessory>=7&&t.accessory<=10&&seededRng('etch:',String(seed))()<V5_ETCH_RATE;
-const ETCH_SCALE=.0108,ETCH_PATHS=FULI_WORDMARK.map(d=>`<path d="${d}"/>`).join('');
-// Keyed by accessory 7-10: [lens outline, x, y, slant].
-const LENS_MARKS={
- 7:[V5_LENSES[0],-14,-8,4],8:[V5_LENSES[1],-12.5,-8,-8],9:[V5_LENSES[2],-13,-4.4,-4],10:[V5_LENSES[3],-11.5,-7,-16],
+// 8 Character Forms (`form`): 0 = Human Companion, 1..7 = 7 Cinema & Game-Inspired Outlineless 2+4-A Robots!
+// Inspired by iconic film & game character design:
+// 1. 星航悬浮机 (EVE + Astro Bot): floating detached pod, scanline plasma eyes, dual-tone crown cap & hover-fins
+// 2. 复古街机宝 (BMO + Stray Companion): 3/4 CRT console, crisp bezel rim, pixel emotes, D-pad & A/B buttons
+// 3. 赛博仿生人 (Detroit + Cyberpunk + Zenyatta): ceramic-alloy split faceplate, dark cyber-sclera & temple halo ring
+// 4. 机甲守卫号 (Gundam + Overwatch Bastion): high-contrast V-fin, twin combat visor, asymmetric shoulder cannon pod
+// 5. 猫耳伴侣机 (Stray + Neko-Droid): floppy twitching ear, slit-pupil glowing capsules, bell collar, toe-bean paws & tail
+// 6. 独眼探索机 (Portal 2 Wheatley): segmented hemisphere shell, gimbal handles, brushed metal aperture & 6-blade iris
+// 7. 双筒侦察机 (WALL-E + Star Wars BD-1): skull-less twin canted binocular barrels that tilt & zoom with emotion!
+
+const FORMS=[
+ {name:'人类伙伴',robot:false},
+ {name:'星航悬浮机',robot:true},
+ {name:'复古街机宝',robot:true},
+ {name:'赛博仿生人',robot:true},
+ {name:'机甲守卫号',robot:true},
+ {name:'猫耳伴侣机',robot:true},
+ {name:'独眼探索机',robot:true},
+ {name:'双筒侦察机',robot:true},
+];
+
+// Normal mode: ~96.5% human, ~3.5% delightful rare robot discovery!
+const FORM_WEIGHTS_NORMAL=[96.5,0.65,0.55,0.55,0.45,0.45,0.40,0.45];
+// Cyberpunk mode: ~66% cyber-human, ~34% androids & robots!
+const FORM_WEIGHTS_CYBER=[66.0,5.5,4.8,7.5,5.2,3.8,3.4,3.8];
+
+const MOODS_BY_EYES=['neutral','curious','shy','happy','wink','sleepy','excited','focused'];
+const ROBOT_MOODS=[...MOODS_BY_EYES,'surprised'];
+function robotMood(t){return t.mouth===4?'surprised':(MOODS_BY_EYES[t.eyes]||'neutral');}
+
+// Expressive head body-language tilts per mood (Pixar / BD-1 / Wheatley principle: posture = emotion!)
+const MOOD_TILT={
+ neutral:[0,0],
+ curious:[-6.2,-1],
+ shy:[4.2,2.5],
+ happy:[-2.8,-2],
+ wink:[4.5,-1],
+ sleepy:[-3.8,3],
+ excited:[0,-3],
+ focused:[1.8,1],
+ surprised:[0,-2.5],
 };
-// Markup per slot: frame (canvas, behind the hair), chest (canvas, on the garment), lens (head frame,
-// over the sunglasses) and hat (head frame, inside the beanie group so it follows the hat's tilt).
-function v5MarkMarkup(place,p,accessory,etch,lod){
- const out={frame:'',chest:'',lens:'',hat:''};
- if(lod===2)return out;
- // Etched into the tint: the wordmark in white at low opacity.
- if(etch){const [d,x,y,slant]=LENS_MARKS[accessory],id='fuli-avatar-lens-'+accessory;
-  out.lens=`<g transform="translate(106 130)"><defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><g clip-path="url(#${id})">`+
-   // The official wordmark paths (750 x 200), scaled to about 8 x 2 lens units, slanted with the rim
-   // and centred on the line so it starts at (x, y); inlined so every export keeps it.
-   `<g transform="translate(${x} ${y}) rotate(${slant}) scale(${ETCH_SCALE}) translate(0 -100)" fill="#FFFFFF" opacity=".42">${ETCH_PATHS}</g></g></g>`;}
- if(!place)return out;
- if(place==='frame')out.frame=sig('transform="translate(251.6 128) rotate(90)"',tone(p.bg,.16),3.2);
- if(place==='chest')out.chest=sig('x="164" y="250"',tone(p.shirt,.2),3.4);
- if(place==='label'){const tab=tone(p.shirt,.14);
-  out.chest=`<g transform="translate(206 242) rotate(-22)"><rect x="-10" y="-3.6" width="20" height="7.2" rx="1.2" fill="${tab}" stroke="${tone(p.shirt,.3)}" stroke-width=".6"/>`+sig('x="0" y="0"',tone(tab,.22),2.1)+'</g>';}
- if(place==='seam')out.chest=`<defs><path id="fuli-avatar-seam" d="${SEAM}"/></defs><text font-family="sans-serif" font-size="2.6" dominant-baseline="central" fill="${mix(INK,'#FFFFFF',.16)}"><textPath href="#fuli-avatar-seam" startOffset="30%">${SIG}</textPath></text>`;
- if(place==='cord')out.chest=sig('transform="translate(138 225) rotate(90)"',tone(mix(p.accent,'#FFFFFF',.35),.28),1.9);
- if(place==='hat'){const cuff=mix(p.accent,'#000000',.2),tag=tone(cuff,.16);
-  out.hat=`<g transform="translate(172 92) rotate(4)"><rect x="-10" y="-3.8" width="20" height="7.6" rx="1" fill="${tag}" stroke="${tone(cuff,.32)}" stroke-width=".6"/>`+sig('x="0" y="0"',tone(tag,.24),2.1)+'</g>';}
+function postureWrap(mood,inner,scale=1){
+ const [deg,dy]=MOOD_TILT[mood]||[0,0];
+ const d=r1(deg*scale),y=r1(dy*scale);
+ return (d||y)?`<g transform="translate(0 ${y}) rotate(${d} 128 136)">${inner}</g>`:inner;
+}
+
+const ROBOT_ACCESSORIES={1:[4,7],2:[4,7],4:[7],5:[4,7],6:[4,7],7:[7]};
+const robotAllowsAccessory=(form,a)=>(ROBOT_ACCESSORIES[form]||[]).includes(a);
+
+const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
+function robotPaint(hex,ch){return Math.abs(lum(hex)-lum(ch.shell))<.16?ch.led:hex;}
+const rimFor=ch=>lum(ch.shell)<.35?mix(ch.shell,'#FFFFFF',.28):ch.dark;
+
+const r1=n=>Math.round(n*10)/10;
+const cls=c=>c?` class="${c}"`:'';
+const wrap=(c,x,y,inner)=>c?`<g class="${c}" style="transform-origin:${x}px ${y}px">${inner}</g>`:inner;
+const poly=pts=>'M'+pts.map(p=>p[0]+' '+p[1]).join('L')+'Z';
+const mirror=pts=>pts.map(([x,y])=>[256-x,y]);
+const sparkle=(cx,cy,r,color)=>fill(`M${cx} ${cy-r}Q${r1(cx+r*.2)} ${r1(cy-r*.2)} ${cx+r} ${cy}Q${r1(cx+r*.2)} ${r1(cy+r*.2)} ${cx} ${cy+r}Q${r1(cx-r*.2)} ${r1(cy+r*.2)} ${cx-r} ${cy}Q${r1(cx-r*.2)} ${r1(cy-r*.2)} ${cx} ${cy-r}Z`,color);
+const BLUSH='#FF8FB8';
+
+function pixelPath(rows,cx,cy,s){
+ const w=Math.max(...rows.map(r=>r.length))*s,h=rows.length*s;
+ const x0=cx-w/2,y0=cy-h/2;
+ let d='';
+ rows.forEach((row,j)=>{
+  let i=0;
+  while(i<row.length){
+   if(row[i]!=='#'){i++;continue;}
+   let k=i;while(k<row.length&&row[k]==='#')k++;
+   d+=`M${x0+i*s} ${y0+j*s}h${(k-i)*s}v${s}h-${(k-i)*s}Z`;
+   i=k;
+  }
+ });
+ return d;
+}
+
+// ---------- 1. 星航悬浮机 (EVE + Astro Bot): floating aerodynamic pod, scanline plasma eyes, Astro crown ----------
+function eveEyes(mood,led,lod){
+ const L=104,R=152,Y=113;
+ const core=mix(led,'#FFFFFF',.52);
+ const oval=(cx,cy,rx,ry,rot)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${led}" transform="rotate(${rot} ${cx} ${cy})"/>`+
+  (lod<2?`<ellipse cx="${cx}" cy="${cy}" rx="${r1(rx*.62)}" ry="${r1(ry*.58)}" fill="${core}" transform="rotate(${rot} ${cx} ${cy})"/>`:'');
+ const arc=(cx,cy)=>fill(`M${cx-14} ${cy+5}C${cx-10} ${cy-10} ${cx+10} ${cy-10} ${cx+14} ${cy+5}C${cx+8} ${cy-2} ${cx-8} ${cy-2} ${cx-14} ${cy+5}Z`,led);
+ const half=(cx,cy)=>fill(`M${cx-13} ${cy}H${cx+13}C${cx+13} ${cy+7} ${cx+7} ${cy+9} ${cx} ${cy+9}C${cx-7} ${cy+9} ${cx-13} ${cy+7} ${cx-13} ${cy}Z`,led);
+ const heart=(cx,cy)=>fill(`M${cx} ${cy+10}C${cx-13} ${cy+1} ${cx-13} ${cy-10} ${cx-6} ${cy-10}C${cx-3} ${cy-10} ${cx} ${cy-8} ${cx} ${cy-5}C${cx} ${cy-8} ${cx+3} ${cy-10} ${cx+6} ${cy-10}C${cx+13} ${cy-10} ${cx+13} ${cy+1} ${cx} ${cy+10}Z`,led);
+ const ring=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="10.5" fill="none" stroke="${led}" stroke-width="4.8"/>`;
+ switch(mood){
+  case 'curious':return oval(L-1,Y-2,13.5,11,-4)+oval(R+1,Y+3,11.5,5.5,11);
+  case 'shy':return oval(L+1,Y+4,11.5,7,-12)+oval(R-1,Y+4,11.5,7,12)+
+   (lod<2?`<ellipse cx="89" cy="129" rx="7" ry="3" fill="${BLUSH}" opacity=".65"/><ellipse cx="167" cy="129" rx="7" ry="3" fill="${BLUSH}" opacity=".65"/>`:'');
+  case 'happy':return arc(L,Y)+arc(R,Y);
+  case 'wink':return oval(L,Y,12.5,9.5,-8)+arc(R,Y);
+  case 'sleepy':return half(L,Y+1)+half(R,Y+1);
+  case 'excited':return heart(L,Y)+heart(R,Y);
+  case 'focused':return fill('M90 105L119 113C119 120 113 123 105 123C97 123 90 119 90 112Z',led)+fill('M166 105L137 113C137 120 143 123 151 123C159 123 166 119 166 112Z',led);
+  case 'surprised':return ring(L,Y)+ring(R,Y);
+  default:return oval(L,Y,12.5,9.5,-8)+oval(R,Y,12.5,9.5,8);
+ }
+}
+
+function serviceHead(t,ch,paint,lod,mood,a){
+ const bezel=lum(ch.shell)<.35?mix(ch.shell,'#FFFFFF',.22):ch.shade;
+ let scan='';
+ if(lod===0){for(let y=99;y<=129;y+=3.5)scan+=`M82 ${y}H174`;}
+ let s=
+  // Astro Bot dual-tone crown cap + tiny antenna nub
+  fill('M62 108C62 66 92 50 128 50C164 50 194 66 194 108C194 142 166 164 128 164C90 164 62 142 62 108Z',ch.shell)+
+  fill('M102 52C118 49 138 49 154 52L144 74C134 72 122 72 112 74Z',paint)+
+  fill('M66 126C74 150 98 164 128 164C158 164 182 150 190 126C180 146 156 158 128 158C100 158 76 146 66 126Z',ch.shade);
+ if(lod<2)s+=`<ellipse cx="94" cy="69" rx="18" ry="6" fill="#FFFFFF" opacity=".52" transform="rotate(-18 94 69)"/>`;
+ // Ear thrusters with glowing rings
+ s+=`<rect x="53" y="98" width="14" height="28" rx="7" fill="${bezel}"/><rect x="189" y="98" width="14" height="28" rx="7" fill="${bezel}"/>`+
+  `<circle${cls(a.pulse)} cx="58" cy="112" r="4.2" fill="${ch.led}"/><circle${cls(a.pulse)} cx="198" cy="112" r="4.2" fill="${ch.led}"/>`;
+ // Visor + inner rim + EVE scanline eyes
+ s+=fill('M73 112C73 88 96 79 128 79C160 79 183 88 183 112C183 136 160 145 128 145C96 145 73 136 73 112Z',bezel)+
+  fill('M76 112C76 90 98 82 128 82C158 82 180 90 180 112C180 134 158 142 128 142C98 142 76 134 76 112Z',ch.screen);
+ if(lod<2)s+=`<ellipse cx="128" cy="113" rx="44" ry="18" fill="${ch.led}" opacity=".14"/>`;
+ s+=wrap(a.look,128,113,wrap(a.eyes,128,113,eveEyes(mood,ch.led,lod)+(scan?stroke(scan,ch.screen,1.1,' opacity=".42"'):'')));
+ if(lod<2)s+=stroke('M88 93C102 87 120 86 136 87','#FFFFFF',2.4,' opacity=".22"');
+ return wrap(a.hover,128,110,postureWrap(mood,s));
+}
+
+// ---------- 2. 复古街机宝 (BMO + Stray Companion): 3/4 CRT console, crisp bezel, pixel emotes ----------
+const PX={
+ block:['##','##','##'],big:['###','###','###'],small:['##','##'],
+ up:['.#.','#.#'],line:['###'],ring:['###','#.#','###'],wink:['..#','.#.','..#'],
+ heart:['.#.#.','#####','#####','.###.','..#..'],
+ ask:['.##.','#..#','..#.','.#..','....','.#..'],
+ zz:['####','..#.','.#..','####'],
+};
+const PX_MOUTH=[['#...#','.###.'],['###'],['#..#','.##.'],['#####','.###.'],['.#.','#.#','.#.'],['...#','###.'],['#.#.#','.#.#.']];
+
+function crtFace(t,mood,led,lod){
+ const s=5,L=102,R=142,Y=95;
+ let eyes,extra='',brow='';
+ if(mood==='curious'){eyes=pixelPath(PX.big,L,Y,s)+pixelPath(PX.small,R,Y+2,s);extra=pixelPath(PX.ask,162,86,3);}
+ else if(mood==='shy'){eyes=pixelPath(PX.block,L,Y+4,s)+pixelPath(PX.block,R,Y+4,s);}
+ else if(mood==='happy')eyes=pixelPath(PX.up,L,Y,s)+pixelPath(PX.up,R,Y,s);
+ else if(mood==='wink')eyes=pixelPath(PX.block,L,Y,s)+pixelPath(PX.wink,R,Y,s);
+ else if(mood==='sleepy'){eyes=pixelPath(PX.line,L,Y+5,s)+pixelPath(PX.line,R,Y+5,s);extra=pixelPath(PX.zz,160,80,3);}
+ else if(mood==='excited')eyes=pixelPath(PX.heart,L,Y,4)+pixelPath(PX.heart,R,Y,4);
+ else if(mood==='focused'){eyes=pixelPath(PX.block,L,Y+2,s)+pixelPath(PX.block,R,Y+2,s);brow=pixelPath(['##..','..##'],L,Y-12,3)+pixelPath(['..##','##..'],R,Y-12,3);}
+ else if(mood==='surprised')eyes=pixelPath(PX.ring,L,Y,s)+pixelPath(PX.ring,R,Y,s);
+ else eyes=pixelPath(PX.block,L,Y,s)+pixelPath(PX.block,R,Y,s);
+ const mIdx={happy:3,excited:3,surprised:4,sleepy:1,shy:2}[mood]??t.mouth;
+ const mouth=pixelPath(PX_MOUTH[mIdx]||PX_MOUTH[0],122,121,4);
+ const glow=d=>lod<2?`<path d="${d}" fill="${led}" stroke="${led}" stroke-width="3.5" stroke-linejoin="round" opacity=".24"/>`:'';
+ const blush=mood==='shy'?`<path d="${pixelPath(['###'],88,112,4)+pixelPath(['###'],156,112,4)}" fill="${BLUSH}" opacity=".85"/>`:'';
+ const rest=brow+mouth+extra;
+ return {
+  eyes:glow(eyes)+`<path d="${eyes}" fill="${led}"/>`,
+  rest:glow(rest)+`<path d="${rest}" fill="${led}"/>`+blush,
+ };
+}
+
+function crtHead(t,ch,paint,lod,mood,a){
+ const face=crtFace(t,mood,ch.led,lod);
+ const bezel=rimFor(ch);
+ const sideCol=lum(ch.shell)<.35?mix(ch.shell,'#FFFFFF',.14):ch.shade;
+ let s=stroke('M112 58L92 24',bezel,3.6)+`<circle${cls(a.pulse)} cx="92" cy="23" r="4.8" fill="${ch.led}"/>`;
+ s+=wrap(a.wig,144,58,stroke('M144 58L154 38L178 30',bezel,3.6)+`<circle cx="179" cy="30" r="4.2" fill="${paint}"/>`);
+ s+=fill('M172 60L198 72Q204 75 204 81V145Q204 151 198 153L172 162Z',sideCol);
+ // Side cartridge slot + cooling vents (BMO vibe!)
+ s+=`<rect x="184" y="76" width="12" height="30" rx="3" fill="${ch.dark}"/><rect x="186" y="79" width="6" height="24" rx="2" fill="${paint}"/>`;
+ if(lod<2)s+=stroke('M186 118H197M186 125H197M186 132H197',ch.dark,2.2,' opacity=".5"');
+ s+=`<rect x="62" y="56" width="120" height="106" rx="18" fill="${ch.shell}"/>`+
+  `<rect x="69" y="62" width="106" height="80" rx="17" fill="${bezel}"/>`+
+  `<rect x="74" y="67" width="96" height="70" rx="13" fill="${ch.screen}"/>`;
+ if(lod===0){let d='';for(let y=71;y<136;y+=4)d+=`M77 ${y}H167`;s+=stroke(d,ch.led,1,' opacity=".08"');}
+ if(lod<2)s+=`<rect x="80" y="74" width="84" height="56" rx="12" fill="${ch.led}" opacity=".08"/>`;
+ s+=wrap(a.look,122,100,wrap(a.eyes,122,95,face.eyes)+face.rest);
+ if(lod<2)s+=fill('M80 76C80 71 83 69 88 69H112L80 96Z','#FFFFFF',' opacity=".12"')+stroke('M78 148H104M78 154H96',bezel,2.6);
+ s+=`<circle cx="150" cy="151" r="6" fill="#FF7A6B"/><circle cx="166" cy="151" r="6" fill="#FFD166"/>`;
+ if(lod<2)s+=`<circle${cls(a.pulse)} cx="134" cy="151" r="2.8" fill="${ch.led}"/>`;
+ return postureWrap(mood,s,.75);
+}
+
+// ---------- 3. 赛博仿生人 (Detroit + Cyberpunk 2077 + Zenyatta): ceramic face, dark cyber-sclera & LED array ----------
+const formUsesHumanHead=form=>form===0||form===3;
+
+function androidSkinFor(ch){
+ // Warm synthetic ceramic-porcelain skin + dark obsidian cyber-sclera + luminous neon iris!
+ return {
+  base:'#F2ECE6',
+  shade:'#D7CFC8',
+  nose:'#B5ABA3',
+  mouth:'#58525E',
+  blush:ch.led,
+  sclera:'#161F2E',
+  cyberIris:mix(ch.led,'#1B2838',.32),
+  cyberRing:ch.led,
+ };
+}
+
+function androidSeamsMarkup(ch,lod){
+ if(lod===2)return '';
+ const plate=mix(ch.shade,'#94A3B8',.35),seam='#8A96A8';
+ return fill('M108 60H148L140 84H116Z',plate,' opacity=".55"')+
+  stroke('M78 118L92 126L98 158M178 118L164 126L158 158M98 158H158',seam,1.6,' opacity=".75"')+
+  `<circle cx="120" cy="74" r="2.2" fill="${ch.led}"/><circle cx="128" cy="71" r="2.6" fill="${ch.led}"/><circle cx="136" cy="74" r="2.2" fill="${ch.led}"/>`+
+  `<rect x="83" y="135" width="7" height="2.4" rx="1.2" fill="${ch.led}" opacity=".9"/>`+
+  `<rect x="166" y="135" width="7" height="2.4" rx="1.2" fill="${ch.led}" opacity=".9"/>`;
+}
+
+const androidRing=(t,ch)=>{const m=robotMood(t);return m==='surprised'||m==='focused'?'#FFC145':ch.led;};
+
+function androidEarsMarkup(t,ch,lod,rightOnly,pulseClass){
+ const cap=x=>`<rect x="${x-10}" y="114" width="20" height="30" rx="8" fill="#CBD5E1"/><circle cx="${x}" cy="129" r="7" fill="${ch.dark}"/>`;
+ return (rightOnly?'':cap(72))+cap(184)+
+  `<circle${cls(pulseClass)} cx="185" cy="129" r="4.2" fill="none" stroke="${androidRing(t,ch)}" stroke-width="2.6"/>`;
+}
+
+function androidOverMarkup(t,ch,lod,pulseClass){
+ const ring=androidRing(t,ch);
+ return `<circle cx="177" cy="108" r="7.6" fill="${ch.dark}"/>`+
+  `<circle${cls(pulseClass)} cx="177" cy="108" r="4.6" fill="none" stroke="${ring}" stroke-width="2.6"/>`+
+  (lod<2?`<circle cx="177" cy="108" r="10" fill="${ring}" opacity=".18"/>`:'');
+}
+
+// ---------- 4. 机甲守卫号 (Gundam + Overwatch Bastion): high-contrast V-fin, asymmetric shoulder cannon ----------
+const MECHA_EYES={
+ neutral:[[90,108],[118,114],[116,121],[93,119]],
+ shy:[[92,113],[117,116],[116,121],[94,121]],
+ focused:[[88,105],[119,115],[117,121],[92,118]],
+ surprised:[[94,106],[116,109],[116,123],[94,122]],
+ excited:[[88,106],[119,113],[117,122],[91,120]],
+};
+
+function mechaEyes(mood,led,lod){
+ const one=p=>fill(poly(p),led);
+ if(mood==='happy')return stroke('M93 121L105 110L117 121M139 121L151 110L163 121',led,4.4);
+ if(mood==='wink')return one(MECHA_EYES.neutral)+stroke('M140 118H164',led,4);
+ if(mood==='sleepy')return stroke('M95 120H115M141 120H161',led,3.2,' opacity=".75"');
+ if(mood==='curious')return one(MECHA_EYES.neutral)+one(mirror([[88,103],[119,111],[117,117],[92,113]]));
+ const p=MECHA_EYES[mood]||MECHA_EYES.neutral;
+ let s=fill(poly(p)+poly(mirror(p)),led);
+ if(mood==='excited'&&lod<2)s+=sparkle(90,105,6,'#FFFFFF')+sparkle(166,105,6,'#FFFFFF');
+ if(mood==='focused')s+=stroke('M88 125H168',led,1.6,' opacity=".45"');
+ return s;
+}
+
+function mechaHead(t,ch,paint,lod,mood,a){
+ // Guaranteed high-contrast blazing gold V-fin + dark titanium backing so it NEVER blends into any background!
+ const gold='#F5B82E',red='#E5484D',brow=mix(ch.shell,'#FFFFFF',.24),rim=rimFor(ch);
+ const guard=[[62,104],[80,98],[88,146],[68,138]];
+ // Comm blade antenna on left rear (Titanfall / Patlabor asymmetric flair!)
+ let s=stroke('M82 62L74 18',rim,4.2)+`<circle${cls(a.pulse)} cx="74" cy="17" r="3.6" fill="${red}"/>`;
+ s+=fill('M72 102L84 66L110 52H146L172 66L184 102L178 140L158 164H98L78 140Z',ch.shell)+
+  fill('M84 72L110 58H146L172 72L177 98H79Z',brow)+
+  fill(poly(guard)+poly(mirror(guard)),ch.shade);
+ if(lod<2)s+=stroke('M70 112L81 110M71 120L83 118M72 128L84 126M186 112L175 110M185 120L173 118M184 128L172 126',rim,2,' opacity=".6"');
+ s+=fill('M80 99H176L170 129H86Z',ch.screen);
+ if(lod<2)s+=fill('M84 101H172L170 110H86Z',ch.led,' opacity=".14"');
+ s+=wrap(a.eyes,128,115,mechaEyes(mood,ch.led,lod));
+ s+=fill('M94 132H162L154 160H102Z',ch.shade);
+ if(lod<2)s+=stroke('M116 138H140M118 144H138',rim,2.4,' opacity=".7"');
+ // High-contrast V-fin with dark mount block + red chin guard + glowing forehead sensor!
+ s+=fill('M128 70L68 27L76 19L128 52L180 19L188 27Z',ch.dark)+
+  fill('M128 67L72 26L78 21L128 54L178 21L184 26Z',gold)+
+  `<rect x="116" y="45" width="24" height="24" rx="5" fill="${ch.dark}"/>`+
+  `<path${cls(a.pulse)} d="M128 49L136 58L128 67L120 58Z" fill="${ch.led}"/>`+
+  `<rect x="118" y="152" width="20" height="9" rx="2" fill="${red}"/>`;
+ return postureWrap(mood,s,.85);
+}
+
+// ---------- 5. 猫耳伴侣机: mochi head, floppy twitching ear, slit-pupil glowing capsules ----------
+function nekoEyes(mood,led,screen,lod){
+ const L=106,R=150,Y=116;
+ const cap=(cx,cy,h=22,w=14)=>`<rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="${w/2}" fill="${led}"/>`+
+  `<ellipse cx="${cx}" cy="${cy+1}" rx="2.2" ry="${r1(h*.3)}" fill="${screen}"/>`+
+  (lod<2?`<circle cx="${cx-3}" cy="${cy-h/2+5}" r="2.4" fill="#FFFFFF"/>`:'');
+ const up=cx=>stroke(`M${cx-10} ${Y+4}C${cx-7} ${Y-6} ${cx+7} ${Y-6} ${cx+10} ${Y+4}`,led,4.2);
+ const down=cx=>stroke(`M${cx-10} ${Y-2}C${cx-7} ${Y+6} ${cx+7} ${Y+6} ${cx+10} ${Y-2}`,led,4.2);
+ const hunt=(cx,rot)=>`<g transform="rotate(${rot} ${cx} ${Y})"><rect x="${cx-8}" y="${Y-11}" width="16" height="22" rx="8" fill="${led}"/>`+
+  `<circle cx="${cx}" cy="${Y+2}" r="5" fill="${screen}"/><rect x="${cx-10}" y="${Y-14}" width="20" height="9" fill="${screen}"/></g>`;
+ switch(mood){
+  case 'curious':return cap(L,Y-1,25,15)+cap(R,Y+2,17,12);
+  case 'shy':return cap(L,Y+3,16,13)+cap(R,Y+3,16,13);
+  case 'happy':return up(L)+up(R);
+  case 'wink':return cap(L,Y)+stroke(`M${R+7} ${Y-7}L${R-5} ${Y}L${R+7} ${Y+7}`,led,4.2);
+  case 'sleepy':return down(L)+down(R);
+  case 'excited':return sparkle(L,Y,13,led)+sparkle(R,Y,13,led);
+  case 'focused':return hunt(L,12)+hunt(R,-12);
+  case 'surprised':return `<circle cx="${L}" cy="${Y}" r="10" fill="${led}"/><circle cx="${L}" cy="${Y}" r="2.6" fill="${screen}"/>`+
+   `<circle cx="${R}" cy="${Y}" r="10" fill="${led}"/><circle cx="${R}" cy="${Y}" r="2.6" fill="${screen}"/>`;
+  default:return cap(L,Y)+cap(R,Y);
+ }
+}
+
+function nekoMouth(mood,led){
+ if(mood==='surprised')return `<ellipse cx="128" cy="136" rx="3.4" ry="4" fill="none" stroke="${led}" stroke-width="2.4"/>`;
+ const w=mood==='happy'||mood==='excited'?9:mood==='shy'?5:7;
+ return stroke(`M${128-w} 133C${128-w} 137.5 128 137.5 128 133C128 137.5 ${128+w} 137.5 ${128+w} 133`,led,2.6);
+}
+
+function nekoHead(t,ch,paint,lod,mood,a){
+ const bezel=lum(ch.shell)<.35?mix(ch.shell,'#FFFFFF',.22):ch.shade;
+ let s=fill('M70 104L62 46C62 40 68 37 73 41L114 76C100 82 84 92 70 104Z',ch.shell)+
+  `<path${cls(a.pulse)} d="M74 90L70 55L101 74Z" fill="${ch.led}" opacity=".82"/>`;
+ s+=wrap(a.wig,166,84,`<g transform="rotate(24 168 82)">`+
+  fill('M188 104L194 46C194 40 188 37 183 41L150 80C162 86 176 94 188 104Z',ch.shell)+
+  `<path${cls(a.pulse)} d="M182 90L186 55L158 78Z" fill="${ch.led}" opacity=".82"/>`+
+  fill('M183 41C188 37 194 40 194 46L192 60L181 50Z',bezel)+'</g>');
+ s+=fill('M60 122C60 84 90 64 128 64C166 64 196 84 196 122C196 152 168 168 128 168C88 168 60 152 60 122Z',ch.shell)+
+  fill('M64 136C72 156 98 168 128 168C158 168 184 156 192 136C182 152 158 162 128 162C98 162 74 152 64 136Z',ch.shade);
+ if(lod<2)s+=`<ellipse cx="96" cy="80" rx="18" ry="6" fill="#FFFFFF" opacity=".5" transform="rotate(-14 96 80)"/>`;
+ s+=`<rect x="78" y="88" width="100" height="64" rx="30" fill="${bezel}"/>`+
+  `<rect x="81" y="91" width="94" height="58" rx="27" fill="${ch.screen}"/>`;
+ if(lod<2)s+=stroke('M76 122L60 118M76 130L59 131M180 122L196 118M180 130L197 131',ch.led,2,' opacity=".75"');
+ if(lod<2&&(mood==='shy'||mood==='happy'))s+=`<ellipse cx="92" cy="136" rx="6.5" ry="3" fill="${BLUSH}" opacity=".75"/><ellipse cx="164" cy="136" rx="6.5" ry="3" fill="${BLUSH}" opacity=".75"/>`;
+ if(lod<2&&mood==='sleepy')s+=stroke('M168 98H176L168 106H176',ch.led,2,' opacity=".8"');
+ s+=wrap(a.look,128,118,wrap(a.eyes,128,116,nekoEyes(mood,ch.led,ch.screen,lod))+nekoMouth(mood,ch.led));
+ return postureWrap(mood,s,1.1);
+}
+
+// ---------- 6. 独眼探索机 (Portal 2 Wheatley): segmented shell, gimbal handles & brushed-metal aperture ----------
+const LENS={
+ neutral:{u:.24,ua:0,l:.12,ir:15},
+ curious:{u:.06,ua:-14,l:.06,ir:16.5,dx:-4,dy:-3},
+ shy:{u:.42,ua:14,l:.1,ir:13,dx:-5,dy:5},
+ happy:{u:.12,ua:0,l:.46,ir:15,dy:-2},
+ wink:{u:.56,ua:-8,l:.36,ir:14},
+ sleepy:{u:.58,ua:0,l:.16,ir:13,dy:4,dim:1},
+ excited:{u:0,ua:0,l:.08,ir:18,spark:1},
+ focused:{u:.38,ua:16,l:.2,ir:12},
+ surprised:{u:0,ua:0,l:0,ir:10.5,small:1},
+};
+
+function roverLens(mood,ch,lod,a,uid){
+ const cx=132,cy=111,R=26,m=LENS[mood]||LENS.neutral;
+ const ix=cx+(m.dx||0),iy=cy+(m.dy||0),clip=`fuli-rl-${uid}`;
+ const lidCol=lum(ch.shell)<.35?mix(ch.shell,'#FFFFFF',.22):ch.shade;
+ const pr=m.small?3.6:r1(m.ir*.42);
+ let iris=`<circle cx="${ix}" cy="${iy}" r="${m.ir+7}" fill="${ch.led}" opacity=".24"/>`+
+  `<circle cx="${ix}" cy="${iy}" r="${m.ir}" fill="${ch.led}"${m.dim?' opacity=".7"':''}/>`;
+ if(lod===0){
+  let d='';
+  for(let k=0;k<6;k++){const an=k*Math.PI/3+.4,c=Math.cos(an),s=Math.sin(an);d+=`M${r1(ix+c*(pr+1.5))} ${r1(iy+s*(pr+1.5))}L${r1(ix+c*(m.ir-2.5))} ${r1(iy+s*(m.ir-2.5))}`;}
+  iris+=stroke(d,mix(ch.led,ch.screen,.42),1.5);
+ }
+ iris+=`<circle cx="${ix}" cy="${iy}" r="${pr}" fill="${ch.screen}"/>`;
+ if(lod<2)iris+=`<circle cx="${r1(ix-pr-2.5)}" cy="${r1(iy-pr-2.5)}" r="3.4" fill="#FFFFFF" opacity=".92"/>`+
+  (m.spark?sparkle(ix+8,iy+7,4.2,'#FFFFFF'):'');
+ let lids='';
+ if(m.u>0){
+  const ey=r1(cy-R+2*R*m.u),top=cy-R-14;
+  lids+=`<g transform="rotate(${m.ua} ${cx} ${cy})"><rect x="${cx-R-14}" y="${top}" width="${2*R+28}" height="${r1(ey-top)}" fill="${lidCol}"/>`+
+   stroke(`M${cx-R-14} ${ey}H${cx+R+14}`,ch.dark,2.6)+'</g>';
+ }
+ if(m.l>0){
+  const ey=cy+R-2*R*m.l;
+  lids+=`<ellipse cx="${cx}" cy="${r1(ey+R*1.3)}" rx="${r1(R*1.7)}" ry="${r1(R*1.3)}" fill="${lidCol}"/>`;
+ }
+ return `<defs><clipPath id="${clip}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs>`+
+  `<g clip-path="url(#${clip})"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${ch.screen}"/>`+
+  wrap(a.look,cx,cy,wrap(a.eyes,ix,iy,iris))+lids+'</g>';
+}
+
+function roverHead(t,ch,paint,lod,mood,a,uid){
+ const rail=rimFor(ch),bezel=lum(ch.shell)<.35?'#94A3B8':mix(ch.shade,ch.dark,.35);
+ let s=wrap(a.wig,86,70,stroke('M86 70L72 36',rail,3.6)+`<circle${cls(a.pulse)} cx="71" cy="35" r="4.5" fill="${ch.led}"/>`)+
+  // Wheatley top & bottom gimbal rail handles!
+  stroke('M96 62V46C96 41 100 38 106 38H150C156 38 160 41 160 46V62',rail,5.6)+
+  `<circle cx="128" cy="110" r="56" fill="${ch.shell}"/>`+
+  fill('M74 124C80 150 102 166 128 166C154 166 176 150 182 124C172 146 152 158 128 158C104 158 84 146 74 124Z',ch.shade);
+ // Equatorial Wheatley hemisphere seam + paint badge
+ s+=stroke('M72 110H98M166 110H184',rail,2.8,' opacity=".55"')+
+  `<rect x="80" y="92" width="12" height="6" rx="3" fill="${paint}"/>`;
+ if(lod<2)s+=`<ellipse cx="100" cy="73" rx="18" ry="6.5" fill="#FFFFFF" opacity=".48" transform="rotate(-24 100 73)"/>`;
+ s+=`<circle cx="74" cy="110" r="10.5" fill="${bezel}"/><circle cx="74" cy="110" r="4.8" fill="${ch.dark}"/>`+
+  `<circle cx="132" cy="111" r="33" fill="${bezel}"/><circle cx="132" cy="111" r="29" fill="${ch.dark}"/>`;
+ return postureWrap(mood,s+roverLens(mood,ch,lod,a,uid));
+}
+
+// ---------- 7. 双筒侦察机 (WALL-E + Star Wars BD-1): skull-less twin canted binocular barrels! ----------
+const BINO={
+ // [leftAngle, leftScale, rightAngle, rightScale, shutterTop, shutterBot]
+ neutral:[-5,1,5,1,.14,0],
+ curious:[-2,1.12,13,.88,0,.12],
+ shy:[-14,.96,14,.96,.32,0],
+ happy:[-6,1,6,1,0,.48],
+ wink:[-4,1.05,8,.94,0,0],
+ sleepy:[-9,.98,9,.98,.54,.10],
+ excited:[-3,1.08,3,1.08,0,0],
+ focused:[11,1,-11,1,.34,.14],
+ surprised:[-2,1.06,2,1.06,0,0],
+};
+
+function binoBarrel(cx,cy,side,ang,sc,uTop,uBot,mood,ch,bezel,lod,a,uid,closed=false){
+ const id=`fuli-bn-${uid}-${side<0?'l':'r'}`;
+ const lidCol=lum(ch.shell)<.35?mix(ch.shell,'#FFFFFF',.24):ch.shade;
+ const small=mood==='surprised';
+ const ir=small?7.5:11.5,pr=small?3.2:5.2;
+ // Rounded-trapezoid binocular housing (wider outer lens rim, like WALL-E / BD-1!)
+ let inner=
+  `<rect x="-30" y="-25" width="60" height="50" rx="20" fill="${ch.shell}"/>`+
+  `<rect x="-27" y="10" width="54" height="15" rx="7" fill="${ch.shade}"/>`+
+  `<circle cx="${side*2}" cy="0" r="20.5" fill="${bezel}"/>`+
+  `<circle cx="${side*2}" cy="0" r="17" fill="${ch.screen}"/>`;
+
+ if(closed){
+  inner+=`<circle cx="${side*2}" cy="0" r="17" fill="${lidCol}"/>`+
+   stroke(`M${side*2-13} 2C${side*2-6} -5 ${side*2+6} -5 ${side*2+13} 2`,ch.dark,3.2);
+ }else{
+  let lens=`<circle cx="${side*2}" cy="0" r="${ir+3}" fill="${ch.led}" opacity=".25"/>`+
+   `<circle cx="${side*2}" cy="0" r="${ir}" fill="${ch.led}"/>`+
+   `<circle cx="${side*2}" cy="0" r="${pr}" fill="${ch.screen}"/>`+
+   (lod<2?`<circle cx="${side*2-4.2}" cy="-4.5" r="3.0" fill="#FFFFFF"/>`+
+    (mood==='excited'?sparkle(side*2+5,5,3.5,'#FFFFFF'):''):'');
+  if(uTop>0){
+   const h=r1(36*uTop);
+   lens+=`<rect x="${side*2-20}" y="-19" width="40" height="${h}" fill="${lidCol}"/>`+
+    stroke(`M${side*2-20} ${r1(-19+h)}H${side*2+20}`,ch.dark,2.2);
+  }
+  if(uBot>0){
+   const h=r1(36*uBot);
+   lens+=`<rect x="${side*2-20}" y="${r1(19-h)}" width="40" height="${h+4}" fill="${lidCol}"/>`;
+  }
+  inner+=`<defs><clipPath id="${id}"><circle cx="${side*2}" cy="0" r="17"/></clipPath></defs>`+
+   `<g clip-path="url(#${id})">${wrap(a.look,side*2,0,lens)}</g>`;
+ }
+ if(lod<2)inner+=`<ellipse cx="-10" cy="-16" rx="10" ry="3" fill="#FFFFFF" opacity=".45"/>`;
+ return `<g transform="translate(${cx} ${cy}) rotate(${ang}) scale(${sc})">${inner}</g>`;
+}
+
+function binoHead(t,ch,paint,lod,mood,a,uid){
+ const [la,ls,ra,rs,ut,ub]=BINO[mood]||BINO.neutral;
+ const bezel=lum(ch.shell)<.35?'#94A3B8':ch.dark;
+ // BD-1 side holo-sensor ear antenna + central binocular pivot bridge!
+ let s=wrap(a.wig,66,96,
+  stroke('M68 96L56 54',bezel,4.2)+
+  `<rect x="48" y="46" width="16" height="10" rx="4" fill="${paint}" transform="rotate(-14 56 51)"/>`+
+  `<circle${cls(a.pulse)} cx="56" cy="44" r="3.6" fill="${ch.led}"/>`
+ );
+ // Central binocular hinge bar + top rangefinder laser module
+ s+=`<rect x="114" y="80" width="28" height="14" rx="5" fill="${paint}"/>`+
+  `<circle${cls(a.pulse)} cx="128" cy="87" r="3.6" fill="${ch.led}"/>`+
+  `<rect x="112" y="98" width="32" height="28" rx="8" fill="${bezel}"/>`+
+  fill('M118 126H138L142 156H114Z',ch.dark);
+ const eyes=binoBarrel(95,112,-1,la,ls,ut,ub,mood,ch,bezel,lod,a,uid,false)+
+  binoBarrel(161,112,1,ra,rs,ut,ub,mood,ch,bezel,lod,a,uid,mood==='wink');
+ s+=wrap(a.eyes,128,112,eyes);
+ if(mood==='shy'&&lod<2){
+  s+=`<ellipse cx="86" cy="142" rx="7" ry="3" fill="${BLUSH}" opacity=".75"/><ellipse cx="170" cy="142" rx="7" ry="3" fill="${BLUSH}" opacity=".75"/>`;
+ }
+ return postureWrap(mood,s,1.15);
+}
+
+// ---------- Shared entry points ----------
+function robotNeckMarkup(ch,form=3,pulseClass=''){
+ const rim=rimFor(ch);
+ if(form===1)return `<ellipse${cls(pulseClass)} cx="128" cy="176" rx="22" ry="4.5" fill="${ch.led}" opacity=".45"/>`;
+ if(form===2)return fill('M114 160H142L150 186H106Z',ch.dark)+fill('M110 176H146V180H110Z',ch.shade,' opacity=".45"');
+ if(form===4)return fill('M106 158H150V196H106Z',ch.dark)+fill('M106 168H150V173H106ZM106 180H150V185H106Z',ch.shade,' opacity=".5"');
+ if(form===5)return fill('M116 162H140V200H116Z',ch.dark)+fill('M116 176H140V181H116Z',ch.shade,' opacity=".45"');
+ if(form===6)return stroke('M128 164V180',rim,9)+`<circle cx="128" cy="184" r="7.5" fill="${ch.shade}"/><circle cx="128" cy="184" r="3" fill="${ch.dark}"/>`+stroke('M128 190V202',rim,7);
+ if(form===7){
+  // Twin exposed WALL-E hydraulic neck pistons + central ball-joint!
+  return stroke('M116 152L110 194M140 152L146 194',ch.shade,5.5)+
+   stroke('M128 148V194',rim,8)+
+   `<circle cx="128" cy="170" r="6.5" fill="${ch.shade}"/><circle cx="128" cy="170" r="2.8" fill="${ch.dark}"/>`;
+ }
+ // Form 3 Android carbon-fiber synthetic neck with twin silver tendon struts
+ return fill('M112 164H144V198H112Z','#222B38')+
+  stroke('M118 166L122 196M138 166L134 196','#94A3B8',2.4,' opacity=".75"');
+}
+
+function robotBodyBadgeMarkup(form,ch,lod,pulseClass){
+ return fill('M148 210H164L156 224Z',ch.dark)+
+  `<path${cls(pulseClass)} d="M152 212.5H160L156 219.5Z" fill="${ch.led}"/>`;
+}
+
+function robotBodyMarkup(form,ch,paint,lod,pulseClass){
+ const pc=cls(pulseClass),rim=rimFor(ch);
+ if(form===1){
+  // EVE / Astro aerodynamic pod torso + detached floating wing-arms + Astro cape clasp!
+  return fill('M64 202C50 216 48 244 56 266H72C68 242 70 220 79 208C75 201 69 199 64 202ZM192 202C206 216 208 244 200 266H184C188 242 186 220 177 208C181 201 187 199 192 202Z',mix(ch.shell,ch.shade,.5))+
+   fill('M83 266C78 222 98 186 128 186C158 186 178 222 173 266Z',ch.shell)+
+   fill('M98 188C114 202 142 202 158 188L152 206C138 214 118 214 104 206Z',paint)+
+   fill('M150 192C166 204 176 232 173 266H158C162 234 158 210 150 192Z',ch.shade)+
+   `<circle cx="128" cy="204" r="6" fill="${ch.dark}"/><circle${pc} cx="128" cy="204" r="3.4" fill="${ch.led}"/>`+
+   (lod<2?`<rect x="112" y="226" width="32" height="5" rx="2.5" fill="${ch.shade}"/>`:'');
+ }
+ if(form===2){
+  // BMO / GameBoy console torso: floppy slot + yellow D-pad + candy A/B buttons!
+  const sideCol=lum(ch.shell)<.35?mix(ch.shell,'#FFFFFF',.14):ch.shade;
+  return (lod<2?stroke('M66 146C54 158 76 166 64 178C54 190 70 198 80 200',rim,2.8):'')+
+   fill('M168 188L188 198Q192 200 192 205V268H168Z',sideCol)+
+   `<rect x="72" y="184" width="100" height="84" rx="14" fill="${ch.shell}"/>`+
+   `<rect x="86" y="196" width="54" height="10" rx="3" fill="${ch.dark}"/>`+
+   `<rect x="90" y="199" width="32" height="4" rx="1.5" fill="${paint}"/>`+
+   `<circle${pc} cx="152" cy="201" r="3.5" fill="${ch.led}"/>`+
+   // BMO yellow cross D-pad + magenta/cyan candy buttons!
+   fill('M95 218H103V226H111V234H103V242H95V234H87V226H95Z','#F4C44E')+
+   `<circle cx="136" cy="234" r="6" fill="#FF6B8B"/><circle cx="151" cy="224" r="6" fill="#38BDF8"/>`;
+ }
+ if(form===4){
+  // Asymmetric Bastion / Gundam combat torso: left shield pauldron + right shoulder mini-turret pod!
+  const plate=mix(ch.shell,'#FFFFFF',.22);
+  const leftPad=[[38,266],[42,216],[52,198],[82,192],[96,208],[90,266]];
+  const stripe=[[44,224],[88,214],[89,222],[44,232]];
+  return fill('M100 186H156L162 202H94Z',ch.dark)+
+   fill('M80 266L86 212L106 194H150L170 212L176 266Z',ch.shell)+
+   fill('M100 204H156L164 224L150 238H106L92 224Z',plate)+
+   fill('M128 212L139 218V231L128 237L117 231V218Z',ch.dark)+
+   `<path${pc} d="M128 217L134 220.5V228.5L128 232L122 228.5V220.5Z" fill="${ch.led}"/>`+
+   fill(poly(leftPad),ch.shade)+
+   fill(poly(stripe),paint)+
+   // Right shoulder: compact rounded Bastion sensor/turret pod!
+   fill('M164 206L198 202L210 226L206 266H166Z',ch.shade)+
+   `<rect x="174" y="182" width="28" height="22" rx="7" fill="${ch.dark}"/>`+
+   `<circle cx="188" cy="193" r="6.5" fill="${ch.screen}"/><circle${pc} cx="188" cy="193" r="3.6" fill="${ch.led}"/>`;
+ }
+ if(form===5){
+  const pawCol=mix(ch.shell,'#FFFFFF',.35),bean='#F4A7B9';
+  const paw=x=>`<ellipse cx="${x}" cy="236" rx="13" ry="11" fill="${pawCol}"/>`+
+   (lod<2?`<ellipse cx="${x}" cy="239" rx="5" ry="4" fill="${bean}"/><circle cx="${x-6}" cy="231" r="2.2" fill="${bean}"/><circle cx="${x}" cy="229" r="2.2" fill="${bean}"/><circle cx="${x+6}" cy="231" r="2.2" fill="${bean}"/>`:'');
+  return stroke('M160 248C192 248 210 226 200 204C196 196 188 194 184 200',ch.shade,9)+
+   `<circle${pc} cx="184" cy="201" r="5" fill="${ch.led}"/>`+
+   fill('M83 266C80 222 100 192 128 192C156 192 176 222 173 266Z',ch.shell)+
+   fill('M150 198C166 210 174 234 173 266H160C162 236 158 214 150 198Z',ch.shade,' opacity=".8"')+
+   fill('M98 196C116 207 140 207 158 196L161 205C142 216 114 216 95 205Z',paint)+
+   '<circle cx="128" cy="215" r="6.5" fill="#F2C65A"/>'+
+   (lod<2?stroke('M128 217V221',ch.dark,1.6)+'<circle cx="126" cy="213" r="1.6" fill="#FFF6D6"/>':'')+
+   paw(104)+paw(152);
+ }
+ if(form===6){
+  return fill('M84 266L88 210C88 202 94 198 102 198H154C162 198 168 202 168 210L172 266Z',ch.shell)+
+   fill('M150 198H154C162 198 168 202 168 210L172 266H152Z',ch.shade)+
+   `<rect x="100" y="206" width="24" height="12" rx="3" fill="${ch.screen}"/>`+
+   `<rect${pc} x="103" y="210" width="10" height="4" rx="1.5" fill="${ch.led}"/>`+
+   `<circle cx="138" cy="212" r="6" fill="${rim}"/>`+
+   `<rect x="92" y="226" width="58" height="10" rx="2" fill="${paint}"/>`+
+   (lod<2?stroke('M100 236L106 226M112 236L118 226M124 236L130 226M136 236L142 226',ch.dark,2.4,' opacity=".4"'):'')+
+   stroke('M90 222L68 212L60 190',rim,6)+
+   `<circle cx="68" cy="212" r="5" fill="${ch.shade}"/>`+
+   stroke('M60 190L52 180M60 190L67 178',rim,4);
+ }
+ // Form 7 · 双筒侦察机 (WALL-E + BD-1): industrial box chassis + tread shoulders + solar charge meter!
+ const warn='#E8AE3C';
+ return fill('M54 266L58 208C58 202 63 198 70 198H80V266ZM202 266L198 208C198 202 193 198 186 198H176V266Z',rim)+
+  (lod<2?stroke('M58 214H76M57 226H76M56 238H76M180 214H198M180 226H199M180 238H200',ch.shade,2.4,' opacity=".5"'):'')+
+  `<rect x="76" y="190" width="104" height="78" rx="10" fill="${warn}"/>`+
+  `<rect x="82" y="196" width="92" height="32" rx="6" fill="${ch.shell}"/>`+
+  `<rect x="90" y="203" width="34" height="18" rx="4" fill="${ch.screen}"/>`+
+  // WALL-E solar charge bars!
+  `<rect${pc} x="94" y="207" width="6" height="10" rx="1" fill="${ch.led}"/>`+
+  `<rect x="103" y="207" width="6" height="10" rx="1" fill="${ch.led}" opacity=".8"/>`+
+  `<rect x="112" y="207" width="6" height="10" rx="1" fill="${ch.led}" opacity=".45"/>`+
+  `<rect x="132" y="204" width="34" height="16" rx="4" fill="${paint}"/>`+
+  `<circle cx="141" cy="212" r="3.5" fill="#E5484D"/>`+
+  (lod<2?stroke('M86 240H170',ch.dark,2.6,' opacity=".45"'):'');
+}
+
+function robotHeadMarkup(t,ch,paint,lod,a,uid){
+ const mood=robotMood(t);
+ if(t.form===1)return serviceHead(t,ch,paint,lod,mood,a);
+ if(t.form===2)return crtHead(t,ch,paint,lod,mood,a);
+ if(t.form===4)return mechaHead(t,ch,paint,lod,mood,a);
+ if(t.form===5)return nekoHead(t,ch,paint,lod,mood,a);
+ if(t.form===6)return roverHead(t,ch,paint,lod,mood,a,uid);
+ return binoHead(t,ch,paint,lod,mood,a,uid);
+}
+
+// Cyberpunk 2+4-A Modules (`cyber`) & Neon-Night Backdrop FX.
+// Pure outlineless flat-vector Edgerunners-inspired cyberware, active automatically when `cyberpunk: true` or via `traits.cyber`.
+
+const CYBER_MODS=Object.assign([
+ {name:'无义体'},
+ {name:'霓虹面纹'},
+ {name:'神经接口'},
+ {name:'光学扫描仪'},
+],{5:{name:'全息光环'},6:{name:'浮游无人机'}});
+
+const CYBER_WEIGHTS_OFF=[100,0,0,0,0,0,0];
+// Retired slot 4 keeps its seed bucket and resolves to no cyberware.
+const CYBER_WEIGHTS_ON=[8,26,20,16,12,10,8];
+
+function cyberBackdropMarkup(cp,lod,pulseClass,hoverClass){
+ const pCls=pulseClass?` class="${pulseClass}"`:'';
+ const hCls=hoverClass?` class="${hoverClass}"`:'';
+ let s=`<circle cx="128" cy="126" r="96" fill="${cp.neon}" opacity=".11"/>`;
+ if(lod<2){
+  // Subtle HUD corner brackets & cyber horizon lines
+  s+=stroke('M22 40V24H38M234 40V24H218M22 216V232H38M234 216V232H218',cp.neon,2.0,' opacity=".32"');
+  s+=stroke('M24 198H64M192 198H232',cp.neon2,1.6,' opacity=".24"');
+  // Glowing floating data motes
+  s+=`<g${hCls}><rect${pCls} x="38" y="68" width="5" height="5" rx="1.5" fill="${cp.neon}" opacity=".75"/>`+
+   `<circle${pCls} cx="214" cy="82" r="2.8" fill="${cp.neon2}" opacity=".75"/>`+
+   `<rect x="206" y="152" width="4" height="10" rx="2" fill="${cp.neon}" opacity=".45"/></g>`;
+ }
+ return s;
+}
+
+// Clipped inside FACE_PATH for human / android faces
+function cyberFaceClipMarkup(mod,neon,neon2,lod,pulseClass){
+ if(lod===2||!mod)return '';
+ const pCls=pulseClass?` class="${pulseClass}"`:'';
+ if(mod===1){
+  // 霓虹面纹 — sleek glowing cheek cyber-circuit lines + under-eye ticks
+  return stroke('M74 134H90L96 142H108M182 134H166L160 142H148',neon,2.2,' opacity=".9"')+
+   `<circle${pCls} cx="103" cy="140" r="2" fill="${neon2}"/><circle${pCls} cx="153" cy="140" r="2" fill="${neon2}"/>`;
+ }
+ if(mod===2){
+  // 神经接口 — dual temple neural sockets + metallic seam
+  return stroke('M74 114H86L90 122M182 114H170L166 122','#334155',2.0,' opacity=".6"')+
+   `<circle cx="82" cy="110" r="4" fill="#242E3D"/><circle${pCls} cx="82" cy="110" r="2" fill="${neon}"/>`+
+   `<circle cx="174" cy="110" r="4" fill="#242E3D"/><circle${pCls} cx="174" cy="110" r="2" fill="${neon}"/>`;
+ }
+ return '';
+}
+
+// Drawn over head/front (works on BOTH humans and robots!)
+function cyberOverMarkup(mod,neon,neon2,lod,pulseClass,hoverClass,droneLeft=false){
+ if(!mod)return '';
+ const pCls=pulseClass?` class="${pulseClass}"`:'';
+ const hCls=hoverClass?` class="${hoverClass}"`:'';
+ if(mod===3){
+  // 光学扫描仪 — translucent glowing neon HUD monocle over right eye
+  return `<rect x="134" y="106" width="40" height="28" rx="9" fill="${neon}" fill-opacity=".28" stroke="${neon}" stroke-width="2.4"/>`+
+   `<rect x="172" y="115" width="12" height="8" rx="3" fill="#263242"/>`+
+   (lod<2?stroke('M148 120H160M154 114V126','#FFFFFF',1.6,' opacity=".85"'):'');
+ }
+ if(mod===5){
+  // 全息光环 — floating glowing neon holo-ring above head
+  return `<g${hCls}><ellipse cx="128" cy="28" rx="38" ry="8.5" fill="none" stroke="${neon}" stroke-width="3.4" opacity=".9"/>`+
+   (lod<2?`<ellipse${pCls} cx="128" cy="28" rx="26" ry="4.5" fill="none" stroke="${neon2}" stroke-width="1.8" opacity=".75"/>`:'')+'</g>';
+ }
+ if(mod===6){
+  // 浮游无人机 — crisp porcelain-alloy companion drone with dark visor & neon eye (high contrast on light & dark!)
+  return `<g${hCls} transform="translate(${droneLeft?54:202} 66)">`+
+   `<ellipse cx="0" cy="0" rx="15.5" ry="10.5" fill="#E6EEF6"/>`+
+   `<rect x="-11" y="-4" width="22" height="9" rx="4.5" fill="#182232"/>`+
+   `<circle${pCls} cx="-2" cy="0.5" r="3.6" fill="${neon}"/>`+
+   (lod<2?'<circle cx="-3.2" cy="-0.7" r="1.2" fill="#FFFFFF"/>'+stroke('M-19 -8H-8M8 -8H19',neon2,2.4)+`<rect${pCls} x="-4" y="10" width="8" height="2.6" rx="1.3" fill="${neon}"/>`:'')+
+   '</g>';
+ }
+ return '';
+}
+
+// 14 Outlineless 2+4-A Flat-Chibi Outfits (+ automatic Cyberpunk neon collar/LED accents when `cyberpunk: true`).
+
+// A resting sleeve is part of the bust. A posed sleeve owns the shoulder on its
+// side, leaving only the chest beneath it. The clothing clip uses the same edge.
+function torsoPath(left,right){
+ return 'M113 187C121 195 135 195 143 187'+
+  (right?'C157 189 166 193 173 201C178 208 174 218 175 230L178 268':'C168 191 188 206 197 228C201 238 203 250 205 268')+
+  (left?'H78L81 230C82 218 78 208 83 201C90 193 99 189 113 187Z':'H51C53 250 55 238 59 228C68 206 88 191 113 187Z');
+}
+const WHITE='#FAF8F4';
+
+const OUTFITS=[
+ // 0. 连帽卫衣
+ {name:'连帽卫衣',
+  inner:(p,seam,lod)=>lod<2?stroke('M118 214L116 254M138 214L140 254',WHITE,3.4):'',
+  collar:p=>{
+   const hood=mix(p.shirt,'#FFFFFF',.10),shade=mix(p.shirt,'#000000',.22);
+   return fill('M86 198C82 184 95 174 112 180L128 204L144 180C161 174 174 184 170 198C161 215 145 222 128 222C111 222 95 215 86 198Z',hood)+
+    fill('M104 185C113 198 143 198 152 185L128 209Z',shade)+
+    stroke('M90 202C102 216 116 221 128 221C140 221 154 216 166 202',shade,2.2,' opacity=".65"');
+  }},
+ // 1. 休闲开衫
+ {name:'休闲开衫',
+  inner:(p,seam)=>
+   fill('M109 187L147 187L139 268H117Z',WHITE)+
+   fill('M109 187C118 204 138 204 147 187V208C136 213 120 213 109 208Z','#EAE6DF',' opacity=".45"')+
+   stroke('M109 188L117 268M147 188L139 268',seam,2.4),
+  collar:()=>''},
+ // 2. 翻领衬衫
+ {name:'翻领衬衫',
+  inner:(p,seam)=>stroke('M128 206V268',seam,2.4),
+  collar:p=>{
+   const col=mix(p.shirt,'#FFFFFF',.18),inner=mix(p.shirt,'#000000',.22);
+   return fill('M112 185L128 206L144 185Z',inner)+
+    fill('M112 183L128 205L110 215L99 196Z',col)+
+    fill('M144 183L128 205L146 215L157 196Z',col);
+  }},
+ // 3. 半高领毛衣
+ {name:'半高领毛衣',
+  inner:()=>'',
+  collar:(p,seam,lod)=>{
+   const col=mix(p.shirt,'#FFFFFF',.08);
+   return fill('M107 183C107 178 149 178 149 183L152 197C138 203 118 203 104 197Z',col)+
+    (lod<2?stroke('M117 182V197M128 182V198M139 182V197',seam,2.2,' opacity=".75"'):'');
+  }},
+ // 4. 叠穿圆领衫
+ {name:'叠穿圆领衫',
+  inner:()=>'',
+  collar:p=>
+   fill('M111 186C120 199 136 199 145 186L142 184C134 194 122 194 114 184Z',WHITE)+
+   fill('M104 190C116 208 140 208 152 190L146 186C136 200 120 200 110 186Z',mix(p.shirt,'#000000',.12))},
+ // 5. 学院 V 领衫
+ {name:'学院 V 领衫',
+  inner:p=>
+   fill('M108 187L148 187L128 232Z',WHITE)+
+   fill('M124.5 204H131.5L133.5 224L128 232L122.5 224Z',p.accent)+
+   stroke('M105 190L128 237L151 190',p.accent,3.2),
+  collar:()=>
+   fill('M111 184L128 204L112 211L103 195Z',WHITE)+
+   fill('M145 184L128 204L144 211L153 195Z',WHITE)},
+ // 6. 都市风衣
+ {name:'都市风衣',
+  inner:p=>{
+   const lap=mix(p.shirt,'#000000',.14);
+   return fill('M110 186H146L140 268H116Z',p.accent)+
+    fill('M110 186L92 204L104 214L98 224L116 268H104L88 220C87 204 96 192 110 186Z',lap)+
+    fill('M146 186L164 204L152 214L158 224L140 268H152L168 220C169 204 160 192 146 186Z',lap);
+  },
+  collar:p=>fill('M111 179C111 175 145 175 145 179L147 195C136 201 120 201 109 195Z',p.accent)},
+ // 7. 水手领衫
+ {name:'水手领衫',
+  inner:(p,seam,lod)=>
+   fill('M110 187H146L128 220Z',WHITE)+
+   fill('M82 198C94 218 111 226 128 229C145 226 162 218 174 198L156 189L145 187L128 216L111 187L100 189Z',p.accent)+
+   (lod<2?stroke('M90 201C101 216 114 222 128 225C142 222 155 216 166 201',WHITE,2.0):''),
+  collar:p=>{
+   const bow=mix(p.shirt,'#000000',.18);
+   return fill('M128 220L115 215L117 227L128 224L139 227L141 215Z',bow)+
+    fill('M125 222L120 238L126 239L128 227L130 239L136 238L131 222Z',bow);
+  }},
+ // 8. 撞色拉链衫
+ {name:'撞色拉链衫',
+  inner:(p,seam)=>
+   fill('M52 226C68 216 88 214 106 218V268H52ZM204 226C188 216 168 214 150 218V268H204Z',mix(p.shirt,'#000000',.10))+
+   stroke('M128 202V268',seam,2.6),
+  collar:p=>
+   fill('M106 182H150L153 200C138 206 118 206 103 200Z',p.accent)+
+   fill('M125 201H131V209H125Z',WHITE)},
+ // 9. 海魂条纹衫
+ {name:'海魂条纹衫',
+  inner:(p,seam,lod)=>stroke('M56 218H200M52 236H204M52 254H204',p.accent,lod===2?6.5:5.6),
+  collar:p=>fill('M103 189C115 203 141 203 153 189L147 186C137 197 119 197 109 186Z',p.accent)},
+ // 10. 赛博机能服 — high-collar Edgerunners techwear jacket with glowing trim!
+ {name:'赛博机能服',
+  inner:(p,seam,lod)=>{
+   const dark=mix(p.shirt,'#111622',.45);
+   const glow=p.neon||p.accent;
+   return fill('M102 188H154L146 268H110Z',dark)+
+    stroke('M98 194L108 268M158 194L148 268',glow,2.8)+
+    (lod<2?`<rect x="74" y="226" width="18" height="6" rx="3" fill="${glow}" opacity=".85"/>`:'');
+  },
+  collar:p=>{
+   const dark=mix(p.shirt,'#111622',.35),glow=p.neon||p.accent;
+   return fill('M92 178L108 174L114 196H142L148 174L164 178L168 204C148 212 108 212 88 204Z',dark)+
+    stroke('M96 184L106 181M160 184L150 181',glow,3.0);
+  }},
+ // 11. 飞行员夹克 — classic bomber jacket with ribbed collar & contrast inner tee
+ {name:'飞行员夹克',
+  inner:(p,seam)=>
+   fill('M110 187H146L138 268H118Z',WHITE)+
+   stroke('M114 198L118 268M142 198L138 268',seam,2.8),
+  collar:p=>{
+   const rib=mix(p.shirt,'#000000',.25);
+   return fill('M100 186C112 204 144 204 156 186L162 196C146 212 110 212 94 196Z',rib);
+  }},
+ // 12. 复古背带装 — cozy overall straps with brass buttons over contrast knit
+ {name:'复古背带装',
+  inner:p=>{
+   const bib=p.accent===WHITE?'#6E8CA3':p.accent;
+   return fill('M90 194H106V268H90ZM150 194H166V268H150ZM90 226H166V268H90Z',bib)+
+    '<circle cx="98" cy="234" r="3.4" fill="#F2D078"/><circle cx="158" cy="234" r="3.4" fill="#F2D078"/>';
+  },
+  collar:p=>fill('M108 187C118 198 138 198 148 187L144 184C135 193 121 193 112 184Z',mix(p.shirt,'#000000',.14))},
+ // 13. 极简高领衫 — sleek minimalist turtleneck with shoulder yoke
+ {name:'极简高领衫',
+  inner:p=>fill('M52 216C84 206 172 206 204 216V186H52Z',mix(p.shirt,'#FFFFFF',.08),' opacity=".5"'),
+  collar:p=>fill('M110 176C110 171 146 171 146 176L148 196C136 202 120 202 108 196Z',mix(p.shirt,'#000000',.15))},
+];
+
+function outfitMarkup(t,p,lod,uid,cyber,pulseClass,arms=[],onChest=''){
+ const clipId=`fuli-bc-${uid}`;
+ const item=OUTFITS[t.outfit];
+ const seam=mix(p.shirt,'#000000',.20);
+ const left=arms.some(arm=>arm.side==='left'),right=arms.some(arm=>arm.side==='right');
+ const body=torsoPath(left,right);
+ let s=`<defs><clipPath id="${clipId}"><path d="${body}"/></clipPath></defs>`;
+ s+=fill(body,p.shirt);
+ s+=`<g clip-path="url(#${clipId})">`;
+ s+=item.inner(p,seam,lod);
+ if(cyber&&lod<2){
+  // Subtle neon shoulder piping & status LED pip in cyberpunk mode!
+  const pCls=pulseClass?` class="${pulseClass}"`:'';
+  s+=stroke('M64 224C76 206 94 196 112 192M192 224C180 206 162 196 144 192',p.neon,2.2,' opacity=".75"')+
+   `<circle${pCls} cx="164" cy="222" r="2.8" fill="${p.neon2||p.neon}"/>`;
+ }
+ const seams=(left?'':'M81 264L85 237')+(right?'':'M175 264L171 237');
+ if(lod<2&&seams)s+=stroke(seams,seam,2.6,' opacity=".75"');
+ s+='</g>';
+ s+=onChest;
+ s+=item.collar(p,seam,lod);
+ return s;
+}
+
+// Wearable accessories keep their numeric IDs in saved looks.
+
+const ACCESSORIES=Object.assign([
+ '无','圆框眼镜','方框眼镜','复古墨镜','头戴耳机','简约发夹','小巧耳钉','温暖围巾',
+ '画家贝雷帽',
+],{10:'单边耳麦',11:'全息护目镜',12:'机械单片镜',13:'街头棒球帽'});
+// Keep the original seed buckets. A draw in retired slot 9 resolves to no accessory.
+const ACCESSORY_WEIGHTS=[54,10,8.5,3.5,4.5,3.5,3.5,3.5,2.8,2.2,1.5,0.5,0.5,1.5];
+const CYBER_ACCESSORY_WEIGHTS=[24,6,6,6,14,3,3,3,2,4,9,11,6,3];
+
+const isHat=a=>a===8||a===13;
+
+function glassesMarkup(kind,style,lod){
+ const frame=kind===1?'#594236':'#353D47';
+ const lEnd=style.ears?'71 122':'77 122',rEnd=(style.ears||style.rightEarOnly)?'185 122':'179 122';
+ const glint=lod<2?stroke('M91 114L97 109M145 114L151 109','#FFFFFF',2.0,' opacity=".55"'):'';
+ if(kind===1){
+  return '<g data-part="glasses">'+
+   `<circle cx="101" cy="122" r="18.5" fill="#FFFFFF" fill-opacity=".12" stroke="${frame}" stroke-width="2.8"/>`+
+   `<circle cx="155" cy="122" r="18.5" fill="#FFFFFF" fill-opacity=".12" stroke="${frame}" stroke-width="2.8"/>`+
+   glint+stroke(`M119.5 120.5C124.5 118 131.5 118 136.5 120.5M82.5 121L${lEnd}M173.5 121L${rEnd}`,frame,2.6)+'</g>';
+ }
+ return '<g data-part="glasses">'+
+  `<rect x="82" y="108" width="38" height="28" rx="9" fill="#FFFFFF" fill-opacity=".12" stroke="${frame}" stroke-width="2.9"/>`+
+  `<rect x="136" y="108" width="38" height="28" rx="9" fill="#FFFFFF" fill-opacity=".12" stroke="${frame}" stroke-width="2.9"/>`+
+  glint+stroke(`M120 119.5C125 117.5 131 117.5 136 119.5M82 119.5L${lEnd}M174 119.5L${rEnd}`,frame,2.7)+'</g>';
+}
+
+function shadesMarkup(style,lod){
+ const frame='#2D343E',lens='#3B4654';
+ const lEnd=style.ears?'71 121':'77 121',rEnd=(style.ears||style.rightEarOnly)?'185 121':'179 121';
+ return '<g data-part="sunglasses">'+
+  `<rect x="81" y="108.5" width="39" height="27" rx="9" fill="${lens}" stroke="${frame}" stroke-width="3.0"/>`+
+  `<rect x="136" y="108.5" width="39" height="27" rx="9" fill="${lens}" stroke="${frame}" stroke-width="3.0"/>`+
+  stroke(`M120 119C125 117 131 117 136 119M81 119L${lEnd}M175 119L${rEnd}`,frame,3.0)+
+  (lod<2?stroke('M90 118L97 112M145 118L152 112','#FFFFFF',2.2,' opacity=".45"'):'')+'</g>';
+}
+
+function headphonesMarkup(p,style,lod,cyber){
+ const shell=cyber?(p.neon||p.accent):p.accent;
+ const pad=mix(shell,'#1E242B',.55),hi=mix(shell,'#FFFFFF',.38);
+ const band=style.bun
+  ?'M64 124C58 84 86 50 128 50C170 50 198 84 192 124'
+  :'M64 124C54 70 84 32 128 32C172 32 202 70 192 124';
+ return '<g data-part="headphones">'+
+  stroke(band,shell,6.2)+
+  `<rect x="60" y="113" width="10" height="31" rx="5" fill="${pad}"/>`+
+  `<rect x="186" y="113" width="10" height="31" rx="5" fill="${pad}"/>`+
+  `<rect x="52" y="110" width="14" height="37" rx="7" fill="${shell}"/>`+
+  `<rect x="190" y="110" width="14" height="37" rx="7" fill="${shell}"/>`+
+  (lod<2?stroke('M57 120V137M199 120V137',hi,2.2):'')+'</g>';
+}
+
+function hairpinMarkup(p){
+ const c=mix(p.accent,'#FFFFFF',.22);
+ return '<g data-part="hair-clip" transform="translate(160 86) rotate(22)">'+
+  `<rect x="-10" y="-3" width="20" height="4.4" rx="2.2" fill="${c}"/>`+
+  '<rect x="-7" y="3.4" width="17" height="4.0" rx="2" fill="#FAF6EE"/></g>';
+}
+
+function earringsMarkup(p,style){
+ const stud='#E8C067',drop=mix(p.accent,'#FFFFFF',.18);
+ if(!style.ears&&!style.rightEarOnly){
+  return '<g data-part="earrings"><circle cx="78" cy="146" r="3.4" fill="#FAF6EE"/><circle cx="178" cy="146" r="3.4" fill="#FAF6EE"/></g>';
+ }
+ if(style.rightEarOnly){
+  return `<g data-part="earrings"><circle cx="188" cy="141" r="3.6" fill="${stud}"/><circle cx="188" cy="147.5" r="2.8" fill="${drop}"/></g>`;
+ }
+ return `<g data-part="earrings"><circle cx="68" cy="141" r="3.6" fill="${stud}"/><circle cx="188" cy="141" r="3.6" fill="${stud}"/><circle cx="68" cy="147.5" r="2.8" fill="${drop}"/><circle cx="188" cy="147.5" r="2.8" fill="${drop}"/></g>`;
+}
+
+function scarfMarkup(p,lod){
+ const c=p.accent,d=mix(c,'#000000',.18),hi=mix(c,'#FFFFFF',.28);
+ return '<g data-part="scarf">'+
+  fill('M133 200L154 203L150 242C144 245 136 244 131 240Z',d)+
+  fill('M96 181C112 194 144 194 160 181C167 187 169 196 165 204C147 219 109 219 91 204C87 196 89 187 96 181Z',c)+
+  (lod<2?stroke('M103 195C118 204 138 204 153 195',hi,2.2,' opacity=".55"'):'')+'</g>';
+}
+
+function beretMarkup(p,lod){
+ const main=p.accent==='#F4EFE7'?'#6E8CA3':p.accent;
+ const band=mix(main,'#000000',.20),hi=mix(main,'#FFFFFF',.28);
+ return '<g data-part="beret" transform="translate(0 3) rotate(-5 128 84)">'+
+  stroke('M125 38C126 32 130 29 135 30',band,3.2)+
+  fill('M64 85C60 56 84 35 126 35C168 35 196 50 193 77C191 86 180 91 168 89C141 83 105 83 78 89C69 91 65 89 64 85Z',main)+
+  fill('M71 83C100 77 156 77 185 83L183 92C155 86 101 86 73 92Z',band)+
+  (lod<2?stroke('M88 50C108 42 135 41 157 46',hi,2.8,' opacity=".45"'):'')+'</g>';
+}
+
+function headsetMarkup(p,pulseClass){
+ const glow=p.neon||'#46F5A8',pCls=pulseClass?` class="${pulseClass}"`:'';
+ return '<g data-part="headset">'+
+  '<rect x="180" y="118" width="12" height="22" rx="6" fill="#2B3544"/>'+
+  stroke('M184 134C178 150 162 154 146 153','#2B3544',3.0)+
+  `<circle${pCls} cx="145" cy="153" r="3.4" fill="${glow}"/></g>`;
+}
+
+function holoVisorMarkup(p,lod){
+ const glow=p.neon||'#38E8FF';
+ return '<g data-part="holo-visor">'+
+  `<path d="M74 108C104 102 152 102 182 108L178 134C158 138 140 134 128 126C116 134 98 138 78 134Z" fill="${glow}" fill-opacity=".48"/>`+
+  '<path d="M70 106C104 100 152 100 186 106L185 112C152 106 104 106 71 112Z" fill="#263140"/>'+
+  (lod<2?stroke('M86 116L102 114M154 114L170 116','#FFFFFF',2.4,' opacity=".75"'):'')+'</g>';
+}
+
+function monocleGearMarkup(p,pulseClass){
+ const glow=p.neon||'#FFB84D',pCls=pulseClass?` class="${pulseClass}"`:'';
+ return '<g data-part="monocle">'+
+  '<circle cx="103" cy="122" r="18" fill="#1F2937" fill-opacity=".32" stroke="#475569" stroke-width="3.2"/>'+
+  `<circle${pCls} cx="103" cy="122" r="13" fill="none" stroke="${glow}" stroke-width="1.8" stroke-dasharray="6 4"/>`+
+  '<rect x="80" y="118" width="6" height="8" rx="2" fill="#475569"/></g>';
+}
+
+function capMarkup(p,lod){
+ const main=p.accent==='#F4EFE7'?'#3A4B5E':p.accent;
+ const visor=mix(main,'#000000',.22),hi=mix(main,'#FFFFFF',.28);
+ return '<g data-part="cap">'+
+  fill('M68 88C68 54 92 38 128 38C164 38 188 54 188 88Z',main)+
+  fill('M62 84C96 74 166 74 202 88C198 95 184 96 168 93C138 87 98 87 66 93C62 91 61 87 62 84Z',visor)+
+  `<circle cx="128" cy="38" r="4" fill="${visor}"/>`+
+  (lod<2?stroke('M92 52C108 45 128 44 146 47',hi,2.6,' opacity=".42"'):'')+'</g>';
+}
+
+function accessoryMarkup(t,p,style,lod,cyber,pulseClass,isRobotHead){
+ const a=t.accessory,out={neck:'',front:''};
+ if(!a)return out;
+ if(a===7){out.neck=scarfMarkup(p,lod);return out;}
+ // Non-human pod/mecha robot heads keep neck scarves, visors, caps & headphones cleanly; skip human nose/ear-only clips!
+ if(isRobotHead&&(a===5||a===6||a===10))return out;
+ if(a===1||a===2)out.front=glassesMarkup(a,style,lod);
+ else if(a===3)out.front=shadesMarkup(style,lod);
+ else if(a===4)out.front=headphonesMarkup(p,style,lod,cyber);
+ else if(a===5)out.front=hairpinMarkup(p);
+ else if(a===6)out.front=earringsMarkup(p,style);
+ else if(a===8)out.front=beretMarkup(p,lod);
+ else if(a===10)out.front=headsetMarkup(p,pulseClass);
+ else if(a===11)out.front=holoVisorMarkup(p,lod);
+ else if(a===12)out.front=monocleGearMarkup(p,pulseClass);
+ else if(a===13)out.front=capMarkup(p,lod);
  return out;
 }
 
-// v5 renderer: v4's character with two-colour outfits, sunglasses, rare masks and tilted beanies.
-// Traits draw from the '5:' namespace; layer assembly is shared with v4 (composeAvatar).
-// Accessory indexes: 0-6 as v4, then sunglasses, then the masks, then the rare mask.
-const SHADES_FIRST=V4_ACCESSORIES.length,MASK_FIRST=SHADES_FIRST+V5_SUNGLASSES.length,RARE_MASK=MASK_FIRST+V5_MASKS.length,BEANIE=4;
-const V5_ACCESSORIES=[...V4_ACCESSORIES,...V5_SUNGLASSES,...V5_MASKS.map(m=>m.name),V5_RARE_MASK.name];
-const V5_HAT_POSES=['正戴','向左歪戴','向右歪戴'];
-// One seed in fifty wears a mask. Of those, one in five hundred gets the rare mask; the rest pick
-// one of the regular masks, equally likely. A third of beanies tilt.
-const V5_MASK_RATE=0.02;
-const V5_RARE_MASK_SHARE=0.002;
-const TILT_RATE=1/3;
-const V5_OPTIONS=Object.freeze({palette:V4_PALETTES.length,skin:V4_SKINS.length,hairColor:V4_HAIR.length,hair:V4_HAIRSTYLES.length,eyes:V4_EYES.length,brows:V4_BROWS.length,mouth:V4_MOUTHS.length,outfit:V5_OUTFITS.length,outfitColor:V5_CLOTH.length,outfitAccent:V5_CLOTH.length,accessory:V5_ACCESSORIES.length,hatPose:V5_HAT_POSES.length});
-// Distinct looks: the hat pose only changes a beanie, so it multiplies that one accessory.
-const V5_COMBINATIONS=Object.entries(V5_OPTIONS).filter(([k])=>k!=='accessory'&&k!=='hatPose').reduce((a,[,n])=>a*n,1)*(V5_OPTIONS.accessory-1+V5_OPTIONS.hatPose);
-const isMask=t=>t.accessory>=MASK_FIRST;
-function getTraitsV5(seed='fuli',overrides={}){
- const random=seededRng('5:',String(seed)),o=overrides&&typeof overrides==='object'?overrides:{},t={};
- // Every draw is taken whether or not it is overridden, so overrides never reshuffle other traits.
- const pick=(key,sample)=>{const v=o[key];return Number.isInteger(v)&&v>=0&&v<V5_OPTIONS[key]?v:sample;};
- for(const key of ['palette','skin','hairColor','hair','eyes','brows','mouth','outfit'])t[key]=pick(key,Math.floor(random()*V5_OPTIONS[key]));
- const [main,accent]=V5_COMBOS[Math.floor(random()*V5_COMBOS.length)];
- t.outfitColor=pick('outfitColor',main);t.outfitAccent=pick('outfitAccent',accent);
- const m=random(),a=random(),rare=random();
- const mask=rare<V5_RARE_MASK_SHARE?RARE_MASK:MASK_FIRST+Math.floor(m/V5_MASK_RATE*V5_MASKS.length);
- // Everyday: the seven v4 accessories and sunglasses share nine equal slots; sunglasses keep their
- // two slots, split evenly across the four styles.
- const slot=a*(SHADES_FIRST+2),daily=slot<SHADES_FIRST?Math.floor(slot):SHADES_FIRST+Math.floor((slot-SHADES_FIRST)/2*V5_SUNGLASSES.length);
- t.accessory=pick('accessory',m<V5_MASK_RATE?mask:daily);
- const tilt=random(),side=random();
- t.hatPose=pick('hatPose',tilt<TILT_RATE?(side<.5?1:2):0);
+// 6 Rare Deterministic 2+4-A Easter Eggs (`egg: 0` = normal, `1..6` = rare special editions) + Named Showcase Seeds.
+
+const EGGS=[
+ {name:'日常伙伴',rare:false},
+ {name:'柴犬玩偶装',rare:true},
+ {name:'软萌猫耳帽',rare:true},
+ {name:'星际宇航员',rare:true},
+ {name:'森林小鹿角',rare:true},
+ {name:'像素复古镜',rare:true},
+ {name:'灵感小皇冠',rare:true},
+];
+
+const EGG_WEIGHTS=[98.0,0.50,0.45,0.38,0.32,0.22,0.13];
+
+// Memorable showcase seeds for Easter eggs, Robots & Cyberpunk archetypes!
+const NAMED_EGG_SEEDS=Object.freeze({
+ 'fuli-shiba':1,
+ 'fuli-cat':2,
+ 'fuli-astro':3,
+ 'fuli-deer':4,
+ 'fuli-pixel':5,
+ 'fuli-crown':6,
+});
+
+const NAMED_FORM_SEEDS=Object.freeze({
+ 'fuli-bot':1,
+ 'fuli-tv':2,
+ 'fuli-android':3,
+ 'fuli-mecha':4,
+ 'fuli-neko':5,
+ 'fuli-rover':6,
+ 'fuli-walle':7,
+ 'fuli-bd1':7,
+});
+
+const eggHidesHairHat=egg=>egg===1||egg===2||egg===3;
+
+function eggMarkup(egg,p,lod,hoverClass){
+ const out={bgOverride:'',backdrop:'',headBack:'',headFront:'',bodyOverlay:''};
+ if(!egg)return out;
+ const hCls=hoverClass?` class="${hoverClass}"`:'';
+
+ if(egg===1){
+  const fur='#DDA059',dark='#BA7C38',cream='#FAF2E4';
+  out.headBack=
+   fill('M62 84L52 38C68 34 86 42 96 58ZM194 84L204 38C188 34 170 42 160 58Z',fur)+
+   fill('M66 76L59 46C70 44 82 50 89 62ZM190 76L197 46C186 44 174 50 167 62Z',cream)+
+   fill('M54 122C54 68 84 40 128 40C172 40 202 68 202 122C202 158 176 182 128 182C80 182 54 158 54 122Z',fur);
+  out.headFront=
+   fill('M56 122C56 68 84 42 128 42C172 42 200 68 200 122C200 156 176 180 128 180C80 180 56 156 56 122ZM75 118C75 148 97 169 128 169C159 169 181 148 181 118C181 88 159 74 128 74C97 74 75 88 75 118Z',fur)+
+   `<ellipse cx="112" cy="59" rx="5.5" ry="4" fill="${cream}"/><ellipse cx="144" cy="59" rx="5.5" ry="4" fill="${cream}"/>`;
+  out.bodyOverlay=
+   fill('M98 186C114 198 142 198 158 186L150 258H106Z',cream)+
+   '<circle cx="128" cy="202" r="6" fill="#E0B84C"/>'+
+   (lod<2?stroke('M88 186C104 202 152 202 168 186',dark,4.5):'');
+  return out;
+ }
+
+ if(egg===2){
+  const main=(p.accent==='#F4EFE7'||p.accent==='#E2B979')?'#6E8CA3':p.accent;
+  const dark=mix(main,'#000000',.18),pink='#F2A7A4';
+  out.headFront=
+   fill('M66 90L60 44C78 42 96 52 104 68ZM190 90L196 44C178 42 160 52 152 68Z',main)+
+   fill('M72 82L68 53C79 52 90 58 96 68ZM184 82L188 53C177 52 166 58 160 68Z',pink)+
+   fill('M64 95C64 60 90 44 128 44C166 44 192 60 192 95C166 88 90 88 64 95Z',main)+
+   fill('M62 91C94 83 162 83 194 91L192 101C162 93 94 93 64 101Z',dark)+
+   (lod<2?stroke('M78 136L68 134M78 141L68 142M178 136L188 134M178 141L188 142','#C98574',2.0,' opacity=".65"'):'');
+  return out;
+ }
+
+ if(egg===3){
+  out.bgOverride='#2B3A4F';
+  out.backdrop=lod<2
+   ?'<circle cx="44" cy="48" r="2.2" fill="#FAF6EE" opacity=".75"/><circle cx="212" cy="56" r="1.8" fill="#FAF6EE" opacity=".6"/><circle cx="52" cy="192" r="1.6" fill="#FAF6EE" opacity=".5"/><circle cx="204" cy="176" r="2.4" fill="#F2D6AD" opacity=".7"/>'
+   :'';
+  out.headBack='<circle cx="128" cy="115" r="76" fill="#DCE6F0"/><circle cx="128" cy="115" r="66" fill="#41556E"/>';
+  out.headFront=
+   '<path d="M52 115A76 76 0 1 0 204 115A76 76 0 1 0 52 115ZM63 115A65 65 0 1 1 193 115A65 65 0 1 1 63 115Z" fill="#EDF2F7"/>'+
+   (lod<2?stroke('M76 80C88 64 106 56 124 56','#FFFFFF',3.6,' opacity=".55"'):'');
+  out.bodyOverlay=
+   fill('M86 184C106 198 150 198 170 184L176 198C152 212 104 212 80 198Z','#D5E0EB')+
+   '<rect x="110" y="218" width="36" height="22" rx="6" fill="#DCE6F0"/>'+
+   '<circle cx="121" cy="229" r="4" fill="#E37A68"/><circle cx="135" cy="229" r="4" fill="#6BA38B"/>';
+  return out;
+ }
+
+ if(egg===4){
+  const antler='#A8744C';
+  out.headFront=
+   stroke('M88 60C74 46 68 30 74 18M76 42L60 38M82 32L88 22M168 60C182 46 188 30 182 18M180 42L196 38M174 32L168 22',antler,6.2)+
+   fill('M146 54C152 40 166 38 170 46C164 56 152 58 146 54Z','#6E9E75');
+  return out;
+ }
+
+ if(egg===5){
+  // 8-bit Pixel Deal-With-It Retro Shades!
+  out.headFront=
+   '<path d="M74 112H182V120H174V128H166V134H142V128H134V120H122V128H114V134H90V128H82V120H74Z" fill="#222730"/>'+
+   '<path d="M84 116H96V122H84ZM98 122H104V128H98ZM140 116H152V122H140ZM154 122H160V128H154Z" fill="#FFFFFF"/>';
+  return out;
+ }
+
+ if(egg===6){
+  out.headFront=
+   `<g${hCls}><g transform="translate(128 40)">`+
+   fill('M-22 14L-26 -8L-10 4L0 -12L10 4L26 -8L22 14Z','#ECC154')+
+   fill('M-22 11H22V17H-22Z','#D4A237')+
+   '<circle cx="0" cy="-13" r="3.2" fill="#FAF4E4"/><circle cx="-26" cy="-9" r="2.8" fill="#FAF4E4"/><circle cx="26" cy="-9" r="2.8" fill="#FAF4E4"/>'+
+   '<circle cx="0" cy="5" r="2.8" fill="#D96B5C"/></g></g>';
+  return out;
+ }
+ return out;
+}
+
+
+// Screen-left hand, with the wrist at the origin and the thumb toward the face.
+// Each gesture has one continuous silhouette, including the wrist inside the cuff.
+const HAND_DRAWINGS = {
+  wave: {
+    edge: 'M-4.8 4C-5.2-.3-7.6-1.8-10-5.8C-11.5-8.4-12.8-13-14.7-19.6C-15.5-22.6-12.7-23.6-11.5-20.8L-8.4-13.9L-10.6-25.3C-11.2-28.7-7.8-29.6-6.9-26.4L-4.3-16.8L-5.1-29.7C-5.3-33.2-1.5-33.6-1.1-30.1L.1-17.4' +
+      'L1.6-27.8C2.1-31 5.6-30.5 5.4-27.2L4.7-15.7C4.5-12.6 5.7-12.1 7.5-14.8L9.3-17.4C11.4-20.3 14.3-18.3 12.9-15.4L8.6-6.5C7.2-3.4 4.7-1.8 4.6 1.4L4.5 4Z',
+    folds: ['M7.3-12.6C3.8-11 2.5-8.4 2.8-6', 'M-7.4-12.8Q-5.2-11.1-2.7-11.3'],
+  },
+  point: {
+    edge: 'M-4.8 4C-4.7.1-7.5-1.2-9.6-4.5C-11.4-7.3-12-12.3-11.4-15.3C-11-17.6-8.8-18.4-7.2-16.8C-7.4-20.2-4.3-21.2-2.2-18.9C-2.5-22 .7-22.8 2.4-20.4L2.3-29.8C2.1-34.2 5.9-35.6 6.7-31.1C7.4-26.9 7.5-20.8 7.2-15.7C10-16.2 11.5-14.6 11-12L9.8-6.9C9-3.3 5.4-1.6 5.1 1.3L5 4Z',
+    folds: ['M8.6-15.1C5.1-14.1 3.6-11.2.8-10.2C-1-9.6-2.6-10.6-2.1-12.3', 'M-7.6-15.7L-6.6-12M-2.6-18L-1.5-14.2'],
+  },
+  fist: {
+    edge: 'M-5.6 4.5C-5.6.8-7.8-.9-9.9-4C-12.4-7.7-13.2-13.8-11.9-16.1Q-10.4-18.9-7.8-17.9C-7.8-21-5.2-22.4-2.5-20.8C-2-24 1-25 3.3-22.9C4.7-26.1 8-25.9 9.3-22.7L10.2-19C12.3-18.7 13.2-16.3 12.4-13.7L9.9-7.7C8.4-4.1 5.8-2.1 5.3 1.4L5.3 4.5Z',
+    folds: ['M9.8-18.9C7.1-19 3.8-16.5 1.9-14.2C.3-12.1 2.1-10.3 4.3-11.5L7.3-13.2', 'M-7.7-16.9L-6.4-13.5M-2.8-19.5L-1.4-16'],
+  },
+  tuck: {
+    edge: 'M-5.4 4C-5.4.5-8.3-1.2-9.5-4.7C-10.7-8.3-10.3-13.7-7.9-16.7C-6.1-18.9-3.8-19.4-1.9-18.5C.1-21.4 3.4-21.1 5.1-18.9C8.4-20 10.4-17.5 9.5-15C11.6-13.9 12-11.4 10.4-9.4L7.9-6.3C5.8-4.1 4.9-.4 4.8 3.7Z',
+    folds: ['M8.6-15.8Q4.7-16.3 1.6-13.8Q.4-12.4 2.3-11.2L6.2-11.8', 'M-6.2-15.2Q-5-13.9-3.5-13.6'],
+  },
+  chin: {
+    // The finger pads lie together along the outside of the cheek. The heel of
+    // the palm takes the weight and the thumb turns under the jaw.
+    edge: 'M-5.4 4.6C-5.2.4-7.9-2.8-9.3-6.9C-10.9-11.7-11-17.7-10.1-22.9L-9.4-27.3C-9-29.8-6.5-30.1-5.9-27.7L-5.9-26.7L-5.3-31.3C-4.8-34.6-1.8-34.3-1.7-31.3L-1.9-29.2C-.8-32 2-31.5 2.2-28.8L2.5-18.9C2.7-16 3.8-15.2 5.7-16L10.3-18C13-19.2 14.7-16.7 12-14.6L7.8-10.8C5.6-8.7 4.8-5.8 4.6-2.3L4.4 4.5Z',
+    folds: ['M-5.9-26.7L-6.4-20.1M-1.9-29.2L-2.2-21.7', 'M8.2-14.2Q4.7-12.5 3.8-9.5'],
+  },
+  brace: {
+    edge: 'M-4.8 4C-4.5.6-6-1.6-8-4.3L-12.4-10.8C-13.7-13.2-11.6-15.1-9.5-13.4L-5.2-9.9Q-4.8-13.2-6-20.4C-6.6-23.7-3.5-24.5-2.6-21.8L-1.9-25.1C-1.4-28 1.5-27.9 1.9-24.8C3.3-26.9 5.7-26.1 5.6-23.4L5.2-18.4C7.4-20.9 9.2-19.9 8.5-17.1L6.6-8.7C5.7-5.1 4.3-1.5 4.8 3.8Z',
+    folds: ['M1.5-23.3L1-19.9', 'M-5.7-9.8Q-2.8-8.3-1.5-6'],
+  },
+  type: {
+    edge: 'M-4.5 4C-4.4.6-6.6-2.6-7.1-6.8C-7.7-10.6-6.4-14.1-4.5-17L-1.9-20.9C-.6-22.7 1.9-22.1 1.9-19.8C3.1-22.4 5.8-21.9 6.2-19.5L7.7-13.2C8.1-11.6 6-10.8 5.1-12.3L3.5-15.3L3.2-10.7C5.6-12.6 8.1-11.6 7.3-9.3C6.1-5.3 3.8-3.1 4.4.4L4.9 4Z',
+    folds: ['M1.9-19.6L.3-16.7', 'M3.4-10.6Q1.9-9.3 1.5-7.5'],
+  },
+};
+
+function drawnHand(kind, skin, detail) {
+  const {edge, folds} = HAND_DRAWINGS[kind];
+  const nearFace = kind === 'chin';
+  const contact = nearFace ? fill(edge, skin.shade, ' stroke-width="1.4" stroke-linejoin="round" stroke="' + skin.shade + '"') : '';
+  return contact + fill(edge, nearFace ? mix(skin.base, skin.shade, .22) : skin.base) + (detail
+    ? folds.map(d => stroke(d, skin.shade, 1.35)).join('')
+    : '');
+}
+
+function handWithMug(skin, detail, p, cyber, prefix) {
+  const cup = cyber ? '#40526D' : '#B66749';
+  const glaze = cyber ? p.neon : '#ECAC86';
+  const steam = mix(p.shirt, '#A9B5C3', .84);
+  const wisp = (d, delay) => `<g${prefix ? ` class="${prefix}-a1" style="animation-delay:${delay}s"` : ''}>${stroke(d, steam, 2.2)}</g>`;
+  const wisps = detail ? `<g opacity=".65"${prefix ? ` class="${prefix}-steam"` : ''}>${wisp('M24-30C20-35 27-38 24-43', 0)}</g>` : '';
+  // Fingers curl through the handle. Its upper arch remains visible above the
+  // knuckles, and the thumb overlaps the handle joint on the near wall.
+  return wisps +
+    fill('M-5 4C-6-1-7-5.7-5.3-10.5Q-3.8-15.3 1.9-16.1L8.8-15.6L10-6.6L4.8 3.9Z', skin.shade) +
+    '<g data-prop="cup">' +
+    stroke('M9-19.5C1-23.2-7.2-21.5-7.8-14.1C-8.3-7.5-1.1-3.7 8.3-4.7', cup, 4.3) +
+    fill('M6.8-23H38L36.6-2.7Q36.1 3.2 30 4.1Q22.5 5.4 14.9 4.1Q9 3.3 8.6-2.3Z', cup) +
+    (detail ? stroke('M32.5-13.5L32-4.6Q31.8-1.4 28.2-.8', glaze, 1.9) : '') +
+    `<ellipse cx="22.4" cy="-23" rx="15.6" ry="3.6" fill="${glaze}"/><ellipse cx="22.4" cy="-22.8" rx="12.7" ry="1.9" fill="#5D3B30"/>` + '</g>' +
+    fill('M-4.9 4.4C-5 .6-6.6-1.5-7.6-5.3C-8.3-8.3-8.2-12.2-6.1-14.1Q-4.6-15.4-2.6-14.8Q-1.2-17 1.4-16.5L9.1-15.1C12.3-14.3 11.7-11.6 8.9-11.5L4.4-11.7C3.3-10.1 4.7-9.3 6.2-9.5L7.2-9.6C9.3-9.5 9.7-7.6 7.8-6.5L4.6-5C4.1-2.3 5 .5 4.5 4.1Z', skin.base) +
+    (detail ? stroke('M-5.4-11.4Q-4.2-10.1-2.1-10.2M-.5-6.9Q1.6-5.7 4.7-6.5', skin.shade, 1.1) : '');
+}
+
+function handMarkup(kind, skin, detail, palette, cyber, animationPrefix) {
+  if (kind === 'coffee') return handWithMug(skin, detail, palette, cyber, animationPrefix);
+  return drawnHand(kind, skin, detail);
+}
+
+
+// Poses are authored in the screen-left profile and mirrored for the other side.
+// [cycle %, clavicle lift, upper arm, forearm, hand, optional projected reach].
+// The three limb headings turn clockwise from vertical up. Child rotations are
+// relative to the parent. Projected reach is the elbow-to-wrist distance in SVG units.
+const WAVE = [
+  [0, 7, -130, -7, -12], [15, 3, -140, -10, -15],
+  [34, 17, -105, 6, 11], [45, 17, -103, -5, -21],
+  [57, 16, -107, 12, 19], [69, 15, -108, -4, -14],
+  [80, 12, -116, 1, 5], [94, 7, -130, -7, -12], [100, 7, -130, -7, -12],
+];
+const POINT = [
+  [0, 7, -137, -4, -3], [21, 7, -137, -4, -3], [31, 4, -145, -8, -7],
+  [43, 18, -106, 2, 4], [49, 17, -103, 8, 13], [59, 15, -111, 6, 9],
+  [73, 15, -111, 6, 9], [94, 7, -137, -4, -3], [100, 7, -137, -4, -3],
+];
+const CHEER = [
+  [0, 5, -142, 11, 12], [17, 2, -151, 12, 15], [35, 23, -78, 2, -4],
+  [43, 21, -77, -3, -7], [54, 19, -83, 1, -1], [65, 19, -83, 1, -1],
+  [85, 6, -136, 11, 12], [100, 5, -142, 11, 12],
+];
+const TUCK = [
+  [0, 3, -148, 64, 46], [18, 6, -151, 54, 38], [39, -3, -159, 77, 59],
+  [53, -1, -156, 74, 57], [68, -1, -156, 74, 57], [92, 3, -148, 64, 46], [100, 3, -148, 64, 46],
+];
+const THINK = [
+  [0, 5, -172, 15, -7], [29, 5, -172, 15, -7],
+  [57, 8, -170, 16, -10], [75, 8, -170, 16, -10], [100, 5, -172, 15, -7],
+];
+const BRACE = [
+  [0, -2, 164, 95, 100], [29, -2, 164, 95, 100],
+  [57, -1, 166, 96, 103], [75, -1, 166, 96, 103], [100, -2, 164, 95, 100],
+];
+const TYPE = [
+  [0, 1, -136, 77, 84], [13, 2, -138, 67, 69], [23, 1, -136, 82, 91],
+  [35, 1, -136, 76, 79], [48, 2, -138, 70, 72], [59, 1, -136, 81, 89],
+  [75, 1, -136, 77, 84], [100, 1, -136, 77, 84],
+];
+// Lengths are projected onto the bust. The typing forearm points into the screen.
+const arm = (side, hand, upper, fore, poses, phase = 0) => ({side, hand, upper, fore, poses, phase});
+const radians = degrees => degrees * Math.PI / 180;
+const heading = (dx, dy) => Math.atan2(dx, -dy) * 180 / Math.PI;
+const twoDecimals = value => Math.round(value * 100) / 100;
+
+// The elbow stays by the ribs. At chest height the forearm points towards the
+// viewer, so its projection is shorter. Tip the mug only after its rim meets
+// the lips. In hand coordinates that point is (30, -23).
+function coffeeArm() {
+  const upper = 34, fore = 54;
+  const beats = [
+    // time, clavicle, upper arm, near edge of rim (portrait x/y), mug tilt
+    [0,   1, -158, 150, 190,  0], [22, 1, -158, 150, 190,  0],
+    [47,  6, -150, 131, 154,  2], [56, 7, -150, 131, 154, 14],
+    [65,  7, -150, 131, 154, 14], [73, 6, -151, 132, 155,  2],
+    [92,  1, -158, 150, 190,  0], [100, 1, -158, 150, 190, 0],
+  ];
+  const poses = beats.map(([time, clavicle, shoulder, rimX, rimY, roll]) => {
+    const a = radians(clavicle), b = radians(shoulder), d = radians(roll);
+    const elbowX = 111 - 27 * Math.cos(a) - 11 * Math.sin(a) + upper * Math.sin(b);
+    const elbowY = 192 - 27 * Math.sin(a) + 11 * Math.cos(a) - upper * Math.cos(b);
+    const dx = 256 - rimX - 30 * Math.cos(d) - 23 * Math.sin(d) - elbowX;
+    const dy = rimY - 30 * Math.sin(d) + 23 * Math.cos(d) - elbowY;
+    return [time, clavicle, shoulder, heading(dx, dy), roll, Math.hypot(dx, dy)].map(twoDecimals);
+  });
+  return arm('right', 'coffee', upper, fore, poses);
+}
+
+const GESTURES = {
+  help: {seconds: 3.5, arms: [arm('left', 'wave', 41, 49, WAVE)]},
+  idea: {seconds: 3.6, arms: [arm('right', 'point', 42, 51, POINT)]},
+  celebrate: {seconds: 2.65, arms: [arm('left', 'fist', 42, 49, CHEER), arm('right', 'tuck', 39, 41, TUCK)]},
+  thinking: {seconds: 4.8, arms: [arm('left', 'brace', 32, 59, BRACE), arm('right', 'chin', 38, 61, THINK)]},
+  working: {seconds: 1.65, arms: [arm('left', 'type', 40, 26, TYPE), arm('right', 'type', 38, 28, TYPE, .42)]},
+  coffee: {seconds: 6.7, arms: [coffeeArm()]},
+};
+
+function gestureFor(activity, rest) {
+  return GESTURES[activity === 'resting' ? rest : activity];
+}
+
+const JOINTS = ['clavicle', 'shoulder', 'elbow', 'wrist'];
+const jointAngles = ([, clavicle, upper, fore, hand]) => [clavicle, upper - clavicle, fore - upper, hand - fore].map(twoDecimals);
+
+function gestureStyle(gesture, uid, duration, delay) {
+  let css = '';
+  for (const {side, poses, phase, fore} of gesture.arms) {
+    const angles = poses.map(jointAngles);
+    const track = (part, transform) => {
+      const name = `fa-${uid}-${side}-${part}`;
+      const keys = poses.map((pose, i) => `${pose[0]}%{transform:${transform(pose, i)}}`).join('');
+      const start = Math.round((delay + phase * duration) * 1000) / 1000;
+      return `@keyframes ${name}{${keys}}.${name}{transform-origin:0 0;animation:${name} ${duration}s ease-in-out ${start}s infinite}`;
+    };
+    for (const [j, joint] of JOINTS.entries()) css += track(joint, (_, i) => `rotate(${angles[i][j]}deg)`);
+    if (poses[0][5] !== undefined) {
+      css += track('sleeve', pose => `scaleY(${pose[5] / fore})`);
+      css += track('reach', pose => `translateY(${-pose[5]}px)`);
+    }
+  }
+  return css;
+}
+
+function upperSleeve(length, p, detail, outfit, crossesChest) {
+  const end = -length;
+  const edge = `M-19 10C-18 1-14-3-12-11C-10-19-11 ${end + 10}-9.5 ${end + 3}Q-8 ${end - 8} .5 ${end - 8}Q9 ${end - 7} 9.5 ${end + 1}C11 ${end + 12} 15-14 13.5-4C13 4 9 10 2 14Q-7 18-19 10Z`;
+  let art = fill(edge, crossesChest ? mix(p.shirt, '#4C4854', .055) : p.shirt);
+  if (outfit === 9) art += stroke(`M-10 ${end + 12}Q0 ${end + 9} 10 ${end + 12}`, p.accent, 4.5);
+  if (outfit === 10 && detail) art += stroke('M-9-6Q-8-13-7-17', p.neon, 2);
+  return art;
+}
+
+function lowerSleeve(length, p, skin, detail, outfit, hand) {
+  const end = -length;
+  const raised = ['wave', 'point', 'fist'].includes(hand);
+  const tone = mix(p.shirt, '#384050', raised ? .025 : .075);
+  const seam = mix(p.shirt, '#303746', .28);
+  const cuff = outfit === 10 ? mix(p.shirt, p.neon, .36) : mix(p.shirt, '#535368', .22);
+  const edge = `M-10 1C-12.4-9-9.4 ${end + 14}-7.1 ${end + 5}Q0 ${end + 2} 7.1 ${end + 5}C7 ${end + 15} 11.2-13 10 0Q8.7 9 1.3 10C-4 11-9 7-10 1Z`;
+  let sleeve = fill(edge, tone);
+  if (detail) {
+    const folds = stroke('M8.2-7.6Q5.9-5.4 3.5-5.6M8.5-3.4L6.5-2.2', seam, 1.15, ' opacity=".7"');
+    sleeve += raised ? folds : `<g transform="scale(-1 1)">${folds}</g>`;
+  }
+  if (outfit === 9) sleeve += stroke(`M-8 ${end + 16}Q0 ${end + 14} 8 ${end + 16}`, p.accent, 4);
+  return sleeve +
+    fill(`M-5.6 ${end + 9}L-5 ${end - 1}Q0 ${end - 8} 5 ${end - 1}L5.6 ${end + 9}Z`, skin.base) +
+    fill(`M-7.6 ${end + 9}Q-.4 ${end + 6.2} 7.6 ${end + 8.4}L7.2 ${end + 3.7}Q-1 ${end + 1.6} -7.2 ${end + 4.6}Z`, cuff);
+}
+
+function gestureLayers(gesture, {uid, animated, lod, p, skin, outfit, cyber}) {
+  let back = '', onChest = '', front = '';
+  for (const {side, hand, poses, upper, fore} of gesture.arms) {
+    const neutral = jointAngles(poses[0]);
+    const detail = lod < 2;
+    const joint = (i, art) => {
+      const name = JOINTS[i];
+      const cls = animated ? ` class="fa-${uid}-joint fa-${uid}-${side}-${name}"` : '';
+      return `<g data-joint="${name}" transform="rotate(${neutral[i]})"${cls}>${art}</g>`;
+    };
+    const offset = (x, y, art) => `<g transform="translate(${x} ${y})">${art}</g>`;
+    const wrap = (part, art) => `<g data-part="${part}" data-side="${side}"${side === 'right' ? ' transform="translate(256 0) scale(-1 1)"' : ''}>${offset(111, 192, art)}</g>`;
+    const clavicle = fill('M3-5C-5-6-15-7-26-3C-34 0-39 7-38 14C-36 22-26 26-17 24L1 20Z', p.shirt);
+    // Both paint layers use the same parent transforms. The collar can cover the
+    // shoulder root while the near forearm crosses the jersey and touches the face.
+    const shoulder = art => offset(-27, 11, joint(1, art));
+    const crossesChest = ['brace', 'tuck', 'coffee'].includes(hand);
+    const sleeve = wrap('upper-arm', joint(0, clavicle + shoulder(upperSleeve(upper, p, detail, outfit, crossesChest))));
+    if (crossesChest) onChest += sleeve;
+    else back += sleeve;
+    const palm = handMarkup(hand, skin, detail, p, cyber, animated ? `fa-${uid}` : '');
+    const projected = poses[0][5];
+    const moving = part => animated ? ` class="fa-${uid}-joint fa-${uid}-${side}-${part}"` : '';
+    let sleeveArt = lowerSleeve(fore, p, skin, detail, outfit, hand);
+    let wrist = joint(3, `<g data-hand="${hand}">${palm}</g>`);
+    if (projected !== undefined) {
+      sleeveArt = `<g transform="scale(1 ${projected / fore})"${moving('sleeve')}>${sleeveArt}</g>`;
+      wrist = `<g transform="translate(0 ${-projected})"${moving('reach')}>${wrist}</g>`;
+    } else {
+      wrist = offset(0, -fore, wrist);
+    }
+    const forearm = offset(0, -upper, joint(2, sleeveArt + wrist));
+    front += wrap('forearm', joint(0, shoulder(forearm)));
+  }
+  return {back, onChest, front};
+}
+
+// Runtime Agent Activities (`activity` config): live state overlay for humans and robots alike.
+// Pure 2+4-A outlineless flat-chibi design: natural unbroken bust anatomy + expressive posture/face + crisp scene props.
+// Motion timing is deterministically varied per seed so a wall of avatars never breathes or blinks in lockstep.
+
+const ACTIVITIES=[
+ {id:'idle',name:'日常待机',short:'待机'},
+ {id:'working',name:'专注工作',short:'工作'},
+ {id:'thinking',name:'深度思考',short:'思考'},
+ {id:'idea',name:'灵光一闪',short:'灵感'},
+ {id:'celebrate',name:'庆祝完成',short:'庆祝'},
+ {id:'help',name:'需要协助',short:'求助'},
+ {id:'resting',name:'小憩充电',short:'小憩'},
+];
+const IDS=ACTIVITIES.map(a=>a.id);
+const resolveActivity=a=>IDS.includes(a)?a:'idle';
+
+// How an avatar rests: humans sleep or enjoy a warm coffee (seed picks unless `rest` is given); robots & androids charge.
+const REST_STYLES=[{id:'sleep',name:'睡眠小憩'},{id:'coffee',name:'咖啡时光'},{id:'charge',name:'磁吸快充'}];
+function restStyleFor(seed,form,rest){
+ if(form>0)return 'charge';
+ if(rest==='sleep'||rest==='coffee')return rest;
+ return seededRng('fuli-rest:',String(seed))()<.5?'sleep':'coffee';
+}
+
+// eyes / mouth / pose indices from face.js; robots read the same traits as moods.
+const ACTIVITY_FACE={
+ working:{eyes:7,mouth:1},
+ thinking:{eyes:1,mouth:5,pose:2},
+ idea:{eyes:6,mouth:4},
+ celebrate:{eyes:3,mouth:3},
+ help:{eyes:2,mouth:2,pose:1},
+ resting:{eyes:5,mouth:0,pose:1},
+ coffee:{eyes:5,mouth:2,pose:0},
+};
+
+// Activities with a badge/cloud in the top-right corner (shifts the floating cyber drone to the left so they never collide).
+const activityUsesCorner=(a,rest)=>a==='thinking'||a==='idea'||a==='help'||a==='celebrate'||(a==='resting'&&rest!=='coffee');
+
+const r2=n=>Math.round(n*100)/100;
+
+function motionProfile(seed){
+ const r=seededRng('fuli-motion:',String(seed));
+ const k=(a,b)=>r2(a+(b-a)*r());
+ const m={
+  float:k(3.0,4.8),floatAmp:k(2.4,4.2),
+  sway:k(3.8,6.6),swayDeg:k(.6,1.6),
+  blink:k(3.2,6.6),blinkAt:Math.round(k(56,82)),double:r()<.35,
+  pulse:k(1.6,2.9),hover:k(2.1,3.4),look:k(5.4,8.8),wig:k(3.4,5.8),
+ };
+ for(const key of ['float','sway','blink','pulse','hover','look','wig'])m[key+'Delay']=r2(-r()*m[key]);
+ return m;
+}
+
+// Per-activity body (float) and head keyframes; idle keeps the classic gentle breathing sway.
+function bodyMotion(act,m){
+ if(act==='working')return {
+  float:['0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}',r2(m.float*.65)],
+  head:['0%,100%{transform:translateY(0) rotate(0)}32%{transform:translateY(1.5px) rotate(-.7deg)}66%{transform:translateY(.5px) rotate(.6deg)}',r2(1.35+m.swayDeg*.25)],
+ };
+ if(act==='thinking')return {
+  float:[`0%,100%{transform:translateY(0)}50%{transform:translateY(-${r2(m.floatAmp*.5)}px)}`,r2(m.float*1.3)],
+  head:['0%,100%{transform:rotate(0)}42%,64%{transform:rotate(2.3deg)}',r2(m.sway*1.15)],
+ };
+ if(act==='idea')return {
+  float:['0%,58%,100%{transform:translateY(0)}68%{transform:translateY(-3.8px)}80%{transform:translateY(0)}',r2(2.5+m.swayDeg*.35)],
+  head:['0%,58%,100%{transform:translateY(0) rotate(0)}68%{transform:translateY(-3.6px) rotate(-1.2deg)}78%{transform:translateY(0) rotate(.5deg)}86%{transform:translateY(-1.2px) rotate(0)}',r2(2.5+m.swayDeg*.35)],
+ };
+ if(act==='celebrate')return {
+  float:['0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-3.6px) rotate(1.2deg)}',r2(1.6+m.swayDeg*.2)],
+  head:['0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}',r2(1.6+m.swayDeg*.2)],
+ };
+ if(act==='help')return {
+  float:[`0%,100%{transform:translateY(0)}50%{transform:translateY(-${r2(m.floatAmp*.55)}px)}`,m.float],
+  head:['0%,100%{transform:rotate(0)}45%,65%{transform:rotate(-2.4deg)}',r2(3.0+m.swayDeg*.4)],
+ };
+ if(act==='resting')return {
+  float:['0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}',r2(m.float*1.7)],
+  head:['0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(-2.2deg) translateY(1.6px)}',r2(m.sway*1.45)],
+ };
+ return {
+  float:[`0%,100%{transform:translateY(0)}50%{transform:translateY(-${m.floatAmp}px)}`,m.float],
+  head:[`0%,100%{transform:rotate(-${m.swayDeg}deg)}50%{transform:rotate(${m.swayDeg}deg)}`,m.sway],
+ };
+}
+
+const PROP_KEYS={
+ working:[
+  ['0%{transform:translateY(5px);opacity:0}22%{opacity:.96}82%{opacity:.92}100%{transform:translateY(-16px);opacity:0}',2.6],
+  ['0%,100%{opacity:.16}50%{opacity:.28}',1.8],
+ ],
+ thinking:[
+  ['0%,100%{opacity:.26;transform:scale(.88)}40%{opacity:1;transform:scale(1.08)}',1.5],
+  ['0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}',3.1],
+ ],
+ idea:[
+  ['0%,100%{transform:scale(1)}12%{transform:scale(1.13)}24%{transform:scale(.97)}36%{transform:scale(1)}',2.7],
+  ['0%,100%{opacity:.95}50%{opacity:.32}',1.5],
+  ['0%,100%{transform:scale(.55) rotate(0);opacity:.35}50%{transform:scale(1.12) rotate(45deg);opacity:1}',2.0],
+ ],
+ celebrate:[
+  ['0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3.5px) scale(1.04)}',1.9],
+  ['0%,100%{transform:scale(1)}20%{transform:scale(1.12)}40%{transform:scale(1)}',2.2],
+  ['0%,100%{transform:scale(.6);opacity:.35}50%{transform:scale(1.15);opacity:1}',1.7],
+ ],
+ help:[
+  ['0%,52%,100%{transform:rotate(0) translateY(0)}60%{transform:rotate(-6deg) translateY(-2px)}68%{transform:rotate(5deg) translateY(-2px)}76%{transform:rotate(-3deg)}84%{transform:rotate(0)}',2.4],
+  ['0%{transform:translateY(-2px);opacity:0}22%{opacity:.95}78%{transform:translateY(5px);opacity:.9}100%{transform:translateY(7px);opacity:0}',2.3],
+ ],
+ 'resting-sleep':[
+  ['0%{transform:translate(0,4px) scale(.75);opacity:0}28%{opacity:.95}100%{transform:translate(6px,-11px) scale(1.05);opacity:0}',3.4],
+  ['0%,100%{transform:scale(.55)}50%{transform:scale(1.08)}',3.4],
+ ],
+ 'resting-coffee':[
+  ['0%{transform:translateY(4px);opacity:0}30%{opacity:.85}100%{transform:translateY(-13px);opacity:0}',2.7],
+ ],
+ 'resting-charge':[
+  ['0%,14%{opacity:.22}34%,86%{opacity:1}100%{opacity:.22}',2.3],
+  ['0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.28);opacity:.45}',1.4],
+ ],
+};
+
+// Body counterweight and head accents follow the same beat as the hands.
+const GESTURE_BODY={
+ help:[
+  '0%,100%{transform:rotate(0)}34%,69%{transform:rotate(1.1deg)}',
+  '0%,100%{transform:rotate(0)}38%,64%{transform:rotate(1.8deg)}',
+ ],
+ idea:[
+  '0%,21%,100%{transform:translateY(0)}31%{transform:translateY(1.4px)}46%{transform:translateY(-1.8px)}60%,74%{transform:translateY(-.8px)}',
+  '0%,21%,100%{transform:rotate(0)}32%{transform:rotate(.9deg)}48%,72%{transform:rotate(-1.5deg)}',
+ ],
+ celebrate:[
+  '0%,100%{transform:translateY(0) rotate(0)}17%{transform:translateY(2.2px) rotate(1deg)}39%{transform:translateY(-2.5px) rotate(-1.5deg)}60%{transform:translateY(-1px) rotate(-.8deg)}85%{transform:translateY(.4px) rotate(0)}',
+  '0%,100%{transform:rotate(0)}21%{transform:rotate(1.4deg)}43%{transform:rotate(-1.8deg)}67%{transform:rotate(-.6deg)}',
+ ],
+ thinking:[
+  '0%,100%{transform:translateY(0)}57%,74%{transform:translateY(-1.1px)}',
+  '0%,29%,100%{transform:translate(.4px,.6px) rotate(1.3deg)}57%,75%{transform:translate(1.2px,1.8px) rotate(3deg)}',
+ ],
+ working:[
+  '0%,100%{transform:translateY(0)}45%{transform:translateY(-.55px)}',
+  '0%,100%{transform:rotate(0)}39%{transform:rotate(.6deg)}74%{transform:rotate(-.35deg)}',
+ ],
+ coffee:[
+  '0%,22%,100%{transform:rotate(0)}47%,68%{transform:rotate(.8deg)}92%{transform:rotate(0)}',
+  '0%,22%,100%{transform:translate(0,0) rotate(0)}47%,65%{transform:translate(2px,2.7px) rotate(2.1deg)}73%{transform:translate(2px,2.5px) rotate(1.5deg)}92%{transform:translate(0,0) rotate(0)}',
+ ],
+};
+
+// Builds the scoped <style> block. `robot` adds look-around and ear / antenna twitches.
+function animationStyle(uid,robot,m,act,rest='',gesture){
+ const kf=(n,body)=>`@keyframes fa-${n}-${uid}{${body}}`;
+ const run=(n,dur,delay)=>`animation:fa-${n}-${uid} ${dur}s ease-in-out ${delay}s infinite`;
+ const duration=gesture?r2(gesture.seconds*(.92+.05*(m.float-3))):0;
+ const coordinated=gesture&&GESTURE_BODY[act==='resting'?rest:act];
+ const bm=coordinated?{float:[coordinated[0],duration],head:[coordinated[1],duration]}:bodyMotion(act,m);
+ const a=m.blinkAt;
+ const blink=act==='resting'&&rest!=='coffee'?'0%,100%{transform:scaleY(1)}':
+  `0%,${a}%,${a+6}%,${m.double?`${a+9}%,${a+15}%,`:''}100%{transform:scaleY(1)}${a+3}%{transform:scaleY(.08)}`+(m.double?`${a+12}%{transform:scaleY(.08)}`:'');
+ const classes=['float','head','eyes','pulse','hover'];
+ let s=kf('f',bm.float[0])+kf('h',bm.head[0])+kf('b',blink)+
+  kf('p','0%,100%{opacity:1}50%{opacity:.38}')+kf('v','0%,100%{transform:translateY(0)}50%{transform:translateY(-4.4px)}')+
+  `.fa-${uid}-float{transform-origin:128px 256px;${run('f',bm.float[1],m.floatDelay)}}`+
+  `.fa-${uid}-head{transform-origin:128px 172px;${run('h',bm.head[1],gesture?m.floatDelay:m.swayDelay)}}`+
+  `.fa-${uid}-eyes{transform-origin:128px 120px;${run('b',m.blink,m.blinkDelay)}}`+
+  `.fa-${uid}-pulse{${run('p',m.pulse,m.pulseDelay)}}`+
+  `.fa-${uid}-hover{${run('v',m.hover,m.hoverDelay)}}`;
+ if(robot){
+  s+=kf('l','0%,38%,100%{transform:translateX(0)}46%,60%{transform:translateX(-3px)}68%,84%{transform:translateX(3px)}')+
+   kf('w','0%,78%,100%{transform:rotate(0)}84%{transform:rotate(-9deg)}90%{transform:rotate(6deg)}95%{transform:rotate(-2deg)}')+
+   `.fa-${uid}-look{${run('l',m.look,m.lookDelay)}}.fa-${uid}-wig{${run('w',m.wig,m.wigDelay)}}`;
+  classes.push('look','wig');
+ }
+ if(gesture){
+  s+=gestureStyle(gesture,uid,duration,m.floatDelay);
+  classes.push('joint');
+  if(rest==='coffee'){
+   s+=kf('steam','0%,23%,94%,100%{opacity:.65}42%,75%{opacity:0}')+`.fa-${uid}-steam{${run('steam',duration,m.floatDelay)}}`;
+   s+=kf('sip-gaze','0%,38%,78%,100%{transform:translateY(0) scaleY(1)}44%,72%{transform:translateY(2px) scaleY(.1)}')+
+    `.fa-${uid}-sip-gaze{transform-origin:128px 123px;${run('sip-gaze',duration,m.floatDelay)}}`;
+   // Swap to the closed lid only once the open eye has narrowed to a line.
+   const swap=(name,open,shut)=>kf(name,`0%,72%,100%{opacity:${open}}44%{opacity:${shut}}`)+
+    `.fa-${uid}-${name}{animation:fa-${name}-${uid} ${duration}s steps(1,end) ${m.floatDelay}s infinite}`;
+   s+=swap('sip-open',1,0)+swap('sip-closed',0,1);
+   classes.push('steam','sip-gaze','sip-open','sip-closed');
+  }
+  if(act==='celebrate'){
+   s+=kf('paper','0%,24%{opacity:0;transform:translateY(-8px) rotate(0)}39%{opacity:1}70%{opacity:1}92%,100%{opacity:0;transform:translate(var(--drift),18px) rotate(var(--turn))}')+
+    `.fa-${uid}-paper{transform-box:fill-box;transform-origin:center;animation:fa-paper-${uid} ${duration}s linear calc(${m.floatDelay}s + var(--lag)) infinite}`;
+   classes.push('paper');
+  }
+ }
+ (PROP_KEYS[act==='resting'?'resting-'+rest:act]||[]).forEach(([body,dur],i)=>{
+  const n='a'+(i+1);
+  if(gesture&&act==='celebrate'&&i===0)return;
+  const accent=gesture&&i===0&&act==='idea'?'0%,31%,100%{transform:scale(1)}46%{transform:scale(1.13)}57%{transform:scale(.98)}68%{transform:scale(1)}':'';
+  s+=kf(n,accent||body)+`.fa-${uid}-${n}{transform-box:fill-box;transform-origin:center;${run(n,accent?duration:dur,accent?m.floatDelay:0)}}`;
+  classes.push(n);
+ });
+ return `<style>${s}@media(prefers-reduced-motion:reduce){${classes.map(c=>`.fa-${uid}-${c}`).join(',')}{animation:none}}</style>`;
+}
+
+// Foreground props sit in front of the hands, including the near side of the laptop.
+const SHADOW='#2C364C';
+const CONFETTI=['#FF8FA3','#FFC857','#5EC4E8','#6FD6A6','#B59BF5'];
+
+const zPath=(cx,cy,s)=>`M${cx-s} ${cy-s}H${cx+s}L${cx-s} ${cy+s}H${cx+s}`;
+const star4=(x,y,r,col)=>fill(`M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z`,col);
+
+// Returns {head, front}: `head` moves with head tilt/sway, `front` renders crisp foreground scene props.
+function activityMarkup(act,{uid,lod,animated,cyber,neon,neon2,rest,human}){
+ const out={head:'',behindHands:'',front:''};
+ if(act==='idle')return out;
+ const c=n=>animated?` class="fa-${uid}-a${n}"`:'';
+ const d=(n,delay)=>animated?` class="fa-${uid}-a${n}" style="animation-delay:${delay}s"`:'';
+ const o=(n,origin)=>animated?` class="fa-${uid}-a${n}" style="transform-origin:${origin}"`:'';
+ const detail=lod<2;
+ const cardFill=cyber?'#1C2538':'#FFFFFF';
+ const cardInk=cyber?neon:'#3B485E';
+ const accent2=cyber?(neon2||neon):'#2F9E77';
+
+ if(act==='working'){
+  // Sleek unibody desk laptop + soft upward screen illumination + floating code/terminal pills!
+  const lid=cyber?'#1F283B':'#444F62',rim=cyber?mix(neon,'#2D3A52',.55):'#627086',logo=cyber?neon:'#8CE0B8';
+  const glowCol=cyber?neon:'#9BE7CC';
+  const x=human?88:76,top=human?228:206;
+  const glowId=`fa-light-${uid}`;
+  out.behindHands=`<defs><linearGradient id="${glowId}" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="${glowCol}" stop-opacity="0"/><stop offset="1" stop-color="${glowCol}"/></linearGradient></defs>`+
+   `<path${c(2)} d="M${x+5} ${top}L64 166H192L${251-x} ${top}Z" fill="url(#${glowId})" opacity=".18"/>`;
+  if(human){
+   out.behindHands+=fill('M82 224Q83 222 86 222H170Q173 222 174 224L182 239H74Z',rim)+
+    (detail?stroke('M86 226H94M99 226H106M150 226H157M162 226H170M82 231H90M166 231H174',lid,2.2):'');
+  }
+  let s=`<rect x="${x}" y="${top}" width="${256-2*x}" height="62" rx="8" fill="${lid}"/>`+
+   `<rect x="${x+2}" y="${top+1.5}" width="${252-2*x}" height="3" rx="1.5" fill="${rim}"/>`+
+   `<circle cx="128" cy="${human?246:230}" r="7" fill="${logo}" opacity=".22"/>`+
+   `<circle cx="128" cy="${human?246:230}" r="4.5" fill="${logo}"/>`;
+  if(detail){
+   // Left floating code chip `</>` + right floating terminal chip `>_`
+   const chipL=`<rect x="34" y="182" width="32" height="21" rx="7" fill="${SHADOW}" opacity=".12" transform="translate(0 2)"/>`+
+    `<rect x="34" y="182" width="32" height="21" rx="7" fill="${cardFill}"/>`+
+    stroke('M45.5 189.5L42 192.5L45.5 195.5M54.5 189.5L58 192.5L54.5 195.5M51.2 188.5L48.8 196.5',cardInk,1.9);
+   const chipR=`<rect x="190" y="174" width="32" height="21" rx="7" fill="${SHADOW}" opacity=".12" transform="translate(0 2)"/>`+
+    `<rect x="190" y="174" width="32" height="21" rx="7" fill="${cardFill}"/>`+
+    stroke('M198.5 181.5L202.5 184.5L198.5 187.5M205.5 187.5H212.5',accent2,2.0);
+   s+=`<g${d(1,0)}>${chipL}</g><g${d(1,-1.3)}>${chipR}</g>`;
+  }
+  out.front=s;
+  return out;
+ }
+
+ if(act==='thinking'){
+  // Thought cloud with trailing puffs and sequential ellipsis.
+  const cloudD='M181 55C170 55 168 42 177 37C176 24 190 18 200 25C208 16 225 20 225 33C234 36 233 52 222 53C217 60 191 60 181 55Z';
+  const puff=(x,y,r)=>
+   `<circle cx="${x}" cy="${y+2}" r="${r}" fill="${SHADOW}" opacity=".12"/>`+
+   `<circle cx="${x}" cy="${y}" r="${r}" fill="${cardFill}"/>`;
+  out.front=`<g${c(2)}>`+
+   fill(cloudD,SHADOW,' opacity=".14" transform="translate(1.5 2.5)"')+
+   fill(cloudD,cardFill)+
+   (cyber?stroke(cloudD,neon,1.5,' opacity=".55"'):'')+
+   [192,202.5,213].map((x,i)=>`<circle${d(1,r2(-1.5+i*.28))} cx="${x}" cy="40" r="3.2" fill="${cardInk}"/>`).join('')+
+   '</g>'+
+   `<g${d(2,-.35)}>${puff(172,66,5.2)}</g>`+
+   (detail?`<g${d(2,-.7)}>${puff(162,76,3.4)}</g>`:'');
+  return out;
+ }
+
+ if(act==='idea'){
+  // Warm glowing 2+4-A filament lightbulb + golden rays + crisp 4-point sparkles!
+  const cx=203,cy=46;
+  const glowCol=cyber?neon2||'#FFE066':'#FFE066';
+  out.front=`<g${c(2)}><circle cx="${cx}" cy="${cy}" r="22" fill="${glowCol}" opacity=".32"/>`+
+   (detail?stroke(`M${cx} 21V15M${cx+16} 30L${cx+21} 25M${cx-16} 30L${cx-21} 25M${cx+21} ${cy}H${cx+27}`,'#FFC93C',3.0):'')+
+   '</g>'+
+   `<g${c(1)}>`+
+   fill(`M${cx-13.5} ${cy}A13.5 13.5 0 1 1 ${cx+13.5} ${cy}C${cx+13.5} ${cy+6.5} ${cx+8.5} ${cy+9.5} ${cx+7.2} ${cy+15.5}H${cx-7.2}C${cx-8.5} ${cy+9.5} ${cx-13.5} ${cy+6.5} ${cx-13.5} ${cy}Z`,'#FFD84D')+
+   (detail?stroke(`M${cx-5} ${cy+4}L${cx-2.5} ${cy-1.5}L${cx} ${cy+3.5}L${cx+2.5} ${cy-1.5}L${cx+5} ${cy+4}`,'#D97706',1.7)+
+    stroke(`M${cx-7.5} ${cy-5.5}C${cx-5.5} ${cy-9} ${cx-2} ${cy-10.5} ${cx+.5} ${cy-10.5}`,'#FFFFFF',2.3,' opacity=".88"'):'')+
+   `<rect x="${cx-7}" y="${cy+15.5}" width="14" height="4.5" rx="2" fill="#B8C2CE"/>`+
+   `<rect x="${cx-5.8}" y="${cy+20}" width="11.6" height="3.8" rx="1.8" fill="#8C98A8"/>`+
+   `<rect x="${cx-3.4}" y="${cy+23.8}" width="6.8" height="2.8" rx="1.4" fill="#687486"/>`+
+   '</g>'+
+   (detail?`<g${c(3)}>${star4(170,38,7.5,'#FFF3B0')}</g><g${d(3,-.9)}>${star4(52,66,6.5,'#FFD84D')}</g>`:'');
+  return out;
+ }
+
+ if(act==='celebrate'){
+  // Festive 2+4-A confetti ribbons, curling streamers, stars & top-right completion badge!
+  const bit=(x,y,k,ci,rot=0)=>{
+   const col=CONFETTI[ci];
+   if(k==='c')return `<circle cx="${x}" cy="${y}" r="3.2" fill="${col}"/>`;
+   if(k==='w')return stroke(`M${x-5.5} ${y}C${x-2.5} ${y-4.5} ${x+2.5} ${y+4.5} ${x+5.5} ${y}`,col,3.0);
+   return `<rect x="${x-5}" y="${y-2.2}" width="10" height="4.4" rx="2.2" fill="${col}" transform="rotate(${rot} ${x} ${y})"/>`;
+  };
+  const leftBits=[[38,44,'w',0],[58,26,'r',1,-28],[32,74,'r',2,34],[54,60,'c',3],[42,98,'w',4]];
+  const rightBits=[[174,26,'r',3,26],[222,74,'w',1],[214,98,'r',0,-32],[182,66,'c',2]];
+  const badgeCol=cyber?neon:'#34B27B';
+  const badge=`<g${c(2)}>`+
+   `<circle cx="204" cy="44" r="15.5" fill="${SHADOW}" opacity=".14" transform="translate(1 2)"/>`+
+   `<circle cx="204" cy="44" r="15.5" fill="${badgeCol}"/>`+
+   stroke('M197.5 44.5L202 49L211 39.5',cyber?'#0F172A':'#FFFFFF',3.2)+
+   '</g>';
+  const pieces=[...leftBits,...rightBits].filter((_,i)=>detail||i%2===0);
+  out.front=`<g${human?'':c(1)}>`+pieces.map(([x,y,k,ci,rot],i)=>{
+   const piece=bit(x,y,k,ci,rot);
+   if(!human||!animated)return piece;
+   const dir=x<128?-1:1;
+   return `<g class="fa-${uid}-paper" style="--drift:${dir*(3+i%4)}px;--turn:${dir*(24+i*5)}deg;--lag:${r2(i%3*.09)}s">${piece}</g>`;
+  }).join('')+
+   '</g>'+badge+
+   (detail?`<g${c(3)}>${star4(70,42,6,'#FFD166')}</g><g${d(3,-.8)}>${star4(226,52,5.5,'#FFE066')}</g>`:'');
+  return out;
+ }
+
+ if(act==='help'){
+  // Crisp coral-orange callout speech bubble (`?`) at top-right + sky-blue earnest sweat-drop on left temple!
+  const bubbleCol='#FF7849';
+  out.front=`<g${c(1)}>`+
+   `<rect x="181" y="29" width="44" height="36" rx="15" fill="${SHADOW}" opacity=".14" transform="translate(1.5 2.5)"/>`+
+   `<rect x="181" y="29" width="44" height="36" rx="15" fill="${bubbleCol}"/>`+
+   fill('M191 61L181 74L202 63Z',bubbleCol)+
+   stroke('M197.5 41C197.5 35.5 209.5 35.5 209.5 41.2C209.5 45.5 203.2 45.5 203.2 50.5','#FFFFFF',3.5)+
+   '<circle cx="203.2" cy="56.5" r="2.3" fill="#FFFFFF"/></g>';
+  out.head=`<g${human?' transform="translate(256 0) scale(-1 1)"':''}><g${c(2)}>`+
+   fill('M72 84C72 84 65 94 65 98.5A7 7 0 0 0 79 98.5C79 94 72 84 72 84Z','#7CC8FF')+
+   (detail?stroke('M69.2 96.5C69.2 98.8 70.3 100.3 71.8 101','#FFFFFF',1.7,' opacity=".9"'):'')+
+   '</g></g>';
+  return out;
+ }
+
+ if(rest==='coffee')return out; // The cup and steam travel with the gripping hand.
+
+ if(rest==='charge'){
+  // Battery HUD pill filling cell by cell + sleek magnetic MagSafe-style charging coupler on torso!
+  const cell=cyber?neon:'#34B27B',shell=cyber?'#1A2334':'#FFFFFF';
+  const borderCol=cyber?mix(neon,'#475569',.45):'#3B485E';
+  out.front=`<rect x="183" y="34" width="38" height="23" rx="6" fill="${SHADOW}" opacity=".14" transform="translate(1 2)"/>`+
+   `<rect x="183" y="34" width="38" height="23" rx="6" fill="${shell}" stroke="${borderCol}" stroke-width="2.4"/>`+
+   `<rect x="222" y="41" width="3.8" height="9" rx="1.6" fill="${borderCol}"/>`+
+   [187.5,197.5,207.5].map((x,i)=>`<rect${d(1,r2(i*.35))} x="${x}" y="38.5" width="8" height="14" rx="1.8" fill="${cell}"/>`).join('')+
+   fill('M204 36L195.5 46.5H202L199 54.5L208.5 43H202Z','#FFD84D',` stroke="${borderCol}" stroke-width="1.3" stroke-linejoin="round"`)+
+   stroke('M14 256C30 230 56 228 75 239',borderCol,4.2)+
+   `<rect x="70" y="234" width="14" height="10" rx="3.5" fill="#CBD5E1" transform="rotate(28 77 239)"/>`+
+   `<circle${c(2)} cx="84" cy="243" r="4" fill="${cell}"/>`;
+  return out;
+ }
+
+ // resting: sleep — peaceful floating Zzz glyphs + gentle manga sleep bubble!
+ out.front=[[181,84,4.8],[198,62,6.8],[216,40,8.6]].map(([x,y,s],i)=>
+  `<g${d(1,r2(-i*1.12))}>${stroke(zPath(x,y,s),cardInk,r2(1.7+s*.26))}</g>`).join('');
+ if(human&&detail){
+  out.head=`<g${o(2,'0% 100%')}><circle cx="140" cy="145" r="7.2" fill="#CFEFFF" opacity=".78"/>`+
+   `<circle cx="137.5" cy="142.5" r="2.1" fill="#FFFFFF"/></g>`;
+ }
+ return out;
+}
+
+// 2+4-A Outlineless Flat-Chibi SVG Renderer with Cyberpunk Switch, 7 Robot Forms, Region Demographics & SVG Animations!
+
+const RENDER_VERSION='1';
+
+const OPTIONS=Object.freeze({
+ form:FORMS.length,
+ palette:PALETTES.length,
+ skin:SKINS.length,
+ eyeColor:EYE_COLORS.length,
+ hairColor:HAIR_COLORS.length,
+ hair:HAIRSTYLES.length,
+ pose:POSES.length,
+ eyes:EYES.length,
+ brows:BROWS.length,
+ mouth:MOUTHS.length,
+ outfit:OUTFITS.length,
+ outfitColor:CLOTH_COLORS.length,
+ outfitAccent:CLOTH_COLORS.length,
+ accessory:ACCESSORIES.length,
+ cyber:CYBER_MODS.length,
+ egg:EGGS.length,
+});
+
+// OPTIONS bounds stable trait IDs. Only selectable entries count as combinations.
+const COMBINATIONS=Object.values({...OPTIONS,accessory:Object.keys(ACCESSORIES).length,cyber:Object.keys(CYBER_MODS).length}).reduce((a,n)=>a*n,1);
+
+function renderTraits(seed='fuli',overrides={},opts={}){
+ const s=String(seed);
+ const sLower=s.toLowerCase();
+ const random=seededRng('fuli-24a:',s);
+ const o=overrides&&typeof overrides==='object'?overrides:{};
+ const cfg=opts&&typeof opts==='object'?opts:{};
+ const reg=resolveRegion(cfg.region||o.region);
+ const cyberMode=Boolean(cfg.cyberpunk)||(sLower==='fuli-cyber');
+ const allowEggs=cfg.allowEggs!==false;
+ const t={};
+ const pick=(key,sample)=>{const v=o[key];return Number.isInteger(v)&&v>=0&&v<OPTIONS[key]?v:sample;};
+
+ t.palette=pick('palette',Math.floor(random()*OPTIONS.palette));
+ t.skin=pick('skin',weighted(reg.skin,random()));
+ t.eyeColor=pick('eyeColor',weighted(reg.eyeColor,random()));
+ t.hairColor=pick('hairColor',weighted(cyberMode?CYBER_HAIR_WEIGHTS:reg.hairColor,random()));
+ t.hair=pick('hair',weighted(HAIR_WEIGHTS,random()));
+ t.pose=pick('pose',weighted(POSE_WEIGHTS,random()));
+ t.eyes=pick('eyes',weighted(EYE_WEIGHTS,random()));
+ t.brows=pick('brows',weighted(BROW_WEIGHTS,random()));
+ t.mouth=pick('mouth',weighted(MOUTH_WEIGHTS,random()));
+
+ const rawOutfit=Math.floor(random()*OPTIONS.outfit);
+ // In cyberpunk mode, nudge toward techwear/bomber/windbreaker more often when not overridden
+ const cyberOutfit=rawOutfit<4&&random()<0.45?10:rawOutfit;
+ t.outfit=pick('outfit',cyberMode?cyberOutfit:rawOutfit);
+
+ const [main,accent]=OUTFIT_COMBOS[Math.floor(random()*OUTFIT_COMBOS.length)];
+ t.outfitColor=pick('outfitColor',cyberMode&&random()<0.45?12:main);
+ t.outfitAccent=pick('outfitAccent',accent);
+ const accessory=pick('accessory',weighted(cyberMode?CYBER_ACCESSORY_WEIGHTS:ACCESSORY_WEIGHTS,random()));
+ t.accessory=ACCESSORIES[accessory]?accessory:0;
+
+ const formSample=NAMED_FORM_SEEDS[sLower]??weighted(cyberMode?FORM_WEIGHTS_CYBER:FORM_WEIGHTS_NORMAL,random());
+ t.form=pick('form',formSample);
+
+ const cyberSample=weighted(cyberMode?CYBER_WEIGHTS_ON:CYBER_WEIGHTS_OFF,random());
+ const cyber=pick('cyber',cyberSample);
+ t.cyber=CYBER_MODS[cyber]?cyber:0;
+
+ const eggSample=NAMED_EGG_SEEDS[sLower]??((allowEggs&&t.form===0)?weighted(EGG_WEIGHTS,random()):0);
+ t.egg=pick('egg',eggSample);
+
+ // Activities set the expression after sampling, so every other trait stays the same.
+ const activity=resolveActivity(cfg.activity);
+ const coffee=activity==='resting'&&restStyleFor(seed,t.form,cfg.rest)==='coffee';
+ const af=ACTIVITY_FACE[coffee?'coffee':activity];
+ if(af)for(const k of ['eyes','mouth','pose'])if(af[k]!==undefined&&pick(k,-1)===-1)t[k]=af[k];
  return t;
 }
-const v5Palette=t=>({bg:V4_PALETTES[t.palette].bg,shirt:V5_CLOTH[t.outfitColor].hex,accent:V5_CLOTH[t.outfitAccent].hex});
-// A tilted beanie rotates about the crown and slides toward the low side; the cuff then reaches
-// the brow line on that side and lifts off the hair on the other, never down to the eyes.
-const TILTS=[null,{deg:-12,dx:-4},{deg:12,dx:4}];
-function v5Accessory(t,p,style,w,lod){
- if(t.accessory>=MASK_FIRST)return {neck:'',front:v5MaskMarkup(t.accessory-MASK_FIRST,w,lod)};
- if(t.accessory>=SHADES_FIRST)return {neck:'',front:v5Sunglasses(t.accessory-SHADES_FIRST,lod)};
- const out=v4Accessory(t,p,style,w,lod),tilt=t.accessory===BEANIE&&TILTS[t.hatPose];
- if(tilt)out.front=out.front.replace('<g data-part="beanie">',`<g data-part="beanie" data-pose="${t.hatPose}" transform="translate(${tilt.dx} -2) rotate(${tilt.deg} 128 100)">`);
- return out;
-}
-// A mask rests on the upper side of the head, where the top hat and music headphones would go.
-const eggClash=t=>egg=>isMask(t)&&(egg.id==='tophat'||egg.id==='hiphop'||egg.id==='pop');
-function getEggV5(seed='fuli',overrides={}){const t=getTraitsV5(seed,overrides);return v4ResolveEgg(seed,t,V4_HAIRSTYLES[t.hair],undefined,eggClash(t));}
-function createAvatarV5(seed='fuli',config={}){
- const c=config&&typeof config==='object'?config:{},t=getTraitsV5(seed,c.traits);
- const p=v5Palette(t),place=v5MarkPlace(seed,t),etch=v5LensEtch(seed,t),mark=lod=>v5MarkMarkup(place,p,t.accessory,etch,lod);
- // A hat tag goes inside the beanie group, so it follows the hat's tilt.
- const accessory=(t,p,style,w,lod)=>{const out=v5Accessory(t,p,style,w,lod),hat=mark(lod).hat;if(hat)out.front=out.front.replace(/<\/g>$/,hat+'</g>');return out;};
- return composeAvatar(seed,c,t,{id:'v5',palette:p,outfit:V5_OUTFITS[t.outfit].draw,accessory,eggClash:eggClash(t),mark});
+
+function renderAvatar(seed='fuli',config={}){
+ const c=config&&typeof config==='object'?config:{};
+ const cyberMode=Boolean(c.cyberpunk)||(String(seed).toLowerCase()==='fuli-cyber');
+ const animated=Boolean(c.animated);
+ const act=resolveActivity(c.activity);
+ const t=renderTraits(seed,c.traits,{region:c.region,allowEggs:c.allowEggs,cyberpunk:cyberMode,activity:act,rest:c.rest});
+ const activeCyber=cyberMode||t.cyber>0;
+
+ const size=Number.isInteger(c.size)&&c.size>=16&&c.size<=4096?c.size:256;
+ const lod=size<=48?2:size<=96?1:0;
+ const rounded=c.rounded!==false,rx=rounded?36:0;
+ const uid=shortHash(`${seed}:${t.form}:${t.hair}:${t.eyes}:${t.skin}:${t.palette}:${cyberMode?1:0}:${act}:${c.rest||''}`);
+
+ const pal=cyberMode?CYBER_PALETTES[t.palette]:PALETTES[t.palette];
+ const cp=CYBER_PALETTES[t.palette];
+ const neon=cp.neon,neon2=cp.neon2;
+ const chassis=ROBOT_CHASSIS[(t.palette+t.outfitColor)%ROBOT_CHASSIS.length];
+ const effectiveChassis=cyberMode?{...chassis,led:neon}:chassis;
+
+ const isHumanLike=formUsesHumanHead(t.form);
+ const isPodRobot=t.form>0&&!isHumanLike;
+ const effectiveEgg=isPodRobot?0:t.egg;
+
+ const shirtHex=effectiveEgg===3?'#EDF2F7':(isPodRobot?effectiveChassis.shell:CLOTH_COLORS[t.outfitColor].hex);
+ const accentHex=cyberMode?neon:CLOTH_COLORS[t.outfitAccent].hex;
+ const p={bg:pal.bg,shirt:shirtHex,accent:accentHex,neon,neon2};
+
+ const skin=t.form===3?androidSkinFor(effectiveChassis):SKINS[t.skin];
+ const ec=EYE_COLORS[t.eyeColor],hair=HAIR_COLORS[t.hairColor],style=HAIRSTYLES[t.hair];
+ const pose=POSES[t.pose];
+ const rest=act==='resting'?restStyleFor(seed,t.form,c.rest):'';
+ const gesture=isHumanLike?gestureFor(act,rest):undefined;
+ const arms=gesture?gestureLayers(gesture,{uid,animated,lod,p,skin,outfit:t.outfit,cyber:cyberMode}):null;
+ const props=activityMarkup(act,{uid,lod,animated,cyber:cyberMode,neon,neon2,rest,human:isHumanLike});
+ // Corner props (bubble, bulb, Zzz) take the top-right, so the floating drone moves left.
+ const droneLeft=activityUsesCorner(act,rest);
+ const restEyes=c.traits?.eyes===t.eyes?'':rest;
+ const sipMouth=rest==='coffee'&&c.traits?.mouth!==t.mouth;
+
+ const floatCls=animated?`fa-${uid}-float`:'';
+ const headAnimCls=animated?`fa-${uid}-head`:'';
+ const eyeCls=animated?`fa-${uid}-eyes`:'';
+ const pulseCls=animated?`fa-${uid}-pulse`:'';
+ const hoverCls=animated?`fa-${uid}-hover`:'';
+
+ const eggLayer=eggMarkup(effectiveEgg,p,lod,hoverCls);
+ const hat=isHat(t.accessory)||eggHidesHairHat(effectiveEgg);
+ const clipId=`fuli-av-${uid}-${rounded?'r':'s'}`;
+
+ const bgFill=c.transparent?'none':(eggLayer.bgOverride||pal.bg);
+ const headTransform=pose.tilt?` transform="rotate(${pose.tilt} 128 172)"`:'';
+ const headOpen=`<g data-part="head"${headTransform}>`+(headAnimCls?`<g class="${headAnimCls}">`:'');
+ const headClose=(headAnimCls?'</g>':'')+'</g>';
+
+ const acc=((effectiveEgg&&eggHidesHairHat(effectiveEgg)&&isHat(t.accessory))||(isPodRobot&&!robotAllowsAccessory(t.form,t.accessory)))
+  ?{neck:'',front:''}
+  :accessoryMarkup(t,p,style,lod,activeCyber,pulseCls,isPodRobot);
+
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 256 256" role="img" aria-label="Generated FULI avatar">`;
+ s+=`<defs><clipPath id="${clipId}"><rect width="256" height="256" rx="${rx}"/></clipPath></defs>`;
+ if(animated)s+=animationStyle(uid,isPodRobot,motionProfile(seed),act,rest,gesture);
+ s+=`<rect width="256" height="256" rx="${rx}" fill="${bgFill}"/>`;
+ s+=`<g data-part="portrait" clip-path="url(#${clipId})">`;
+ if(!c.transparent){
+  if(cyberMode)s+=cyberBackdropMarkup(cp,lod,pulseCls,hoverCls);
+  if(eggLayer.backdrop)s+=eggLayer.backdrop;
+ }
+
+ s+='<g transform="translate(128 256) scale(1.055) translate(-128 -256)">';
+ if(floatCls)s+=`<g class="${floatCls}">`;
+
+ if(isHumanLike){
+  const cyberClip=(t.form===3?androidSeamsMarkup(effectiveChassis,lod):'')+cyberFaceClipMarkup(t.cyber,neon,neon2,lod,pulseCls);
+  const {face,brows}=faceMarkup(t,skin,ec,hair,style,hat,lod,uid,activeCyber||t.form===3,eyeCls,cyberClip,restEyes,sipMouth);
+
+  s+=headOpen;
+  if(eggLayer.headBack)s+=eggLayer.headBack;
+  if(effectiveEgg!==1)s+='<g data-part="hair-back">'+hairBackMarkup(style,hair,p.accent,hat,lod)+'</g>';
+  s+=headClose;
+
+  if(arms)s+=arms.back;
+  s+='<g data-part="neck">'+(t.form===3?robotNeckMarkup(effectiveChassis):neckMarkup(skin,activeCyber))+'</g>';
+  s+=`<g data-part="outfit" data-style="${t.outfit}">`+outfitMarkup(t,p,lod,uid,activeCyber,pulseCls,gesture?.arms,arms?.onChest)+(t.form===3?robotBodyBadgeMarkup(3,effectiveChassis,lod,pulseCls):'')+eggLayer.bodyOverlay+'</g>';
+  s+=acc.neck;
+
+  s+=headOpen;
+  if(effectiveEgg!==1&&(style.ears||style.rightEarOnly)&&t.form===3){
+   s+='<g data-part="ears">'+androidEarsMarkup(t,effectiveChassis,lod,style.rightEarOnly,pulseCls)+'</g>';
+  }else if(effectiveEgg!==1&&(style.ears||style.rightEarOnly)){
+   if(style.rightEarOnly){
+    s+=`<g data-part="ears"><ellipse cx="184" cy="129" rx="13" ry="13.5" fill="${skin.base}"/>${lod<2?`<ellipse cx="185.5" cy="129.5" rx="6.2" ry="7.2" fill="${skin.shade}"/>`:''}</g>`;
+   }else{
+    s+='<g data-part="ears">'+earsMarkup(skin,lod)+'</g>';
+   }
+  }
+  s+='<g data-part="face">'+face+'</g>';
+  if(effectiveEgg!==1)s+='<g data-part="hair-front">'+hairFrontMarkup(t.hair,style,hair,p.accent,hat,lod,uid,cyberMode?neon:'')+'</g>';
+  s+='<g data-part="brows">'+brows+'</g>';
+  if(t.form===3&&(effectiveEgg===1||!(style.ears||style.rightEarOnly)))s+='<g data-part="android">'+androidOverMarkup(t,effectiveChassis,lod,pulseCls)+'</g>';
+  if(t.cyber)s+=`<g data-part="cyber" data-cyber="${t.cyber}">${cyberOverMarkup(t.cyber,neon,neon2,lod,pulseCls,hoverCls,droneLeft)}</g>`;
+  if(eggLayer.headFront)s+=`<g data-part="egg" data-egg="${effectiveEgg}">${eggLayer.headFront}</g>`;
+  s+=acc.front+props.head+headClose;
+ }else{
+  // Dedicated chassis per robot: own silhouette, own body and own expression language.
+  const paint=cyberMode?neon2:robotPaint(CLOTH_COLORS[t.outfitColor].hex,effectiveChassis);
+  const anim={eyes:eyeCls,pulse:pulseCls,hover:hoverCls,look:animated?`fa-${uid}-look`:'',wig:animated?`fa-${uid}-wig`:''};
+  s+='<g data-part="neck">'+robotNeckMarkup(effectiveChassis,t.form,pulseCls)+'</g>';
+  s+=`<g data-part="outfit" data-style="${t.outfit}">`+robotBodyMarkup(t.form,effectiveChassis,paint,lod,pulseCls)+'</g>';
+  s+=acc.neck;
+  s+=headOpen;
+  s+=`<g data-part="robot-head" data-form="${t.form}" data-mood="${robotMood(t)}">`+robotHeadMarkup(t,effectiveChassis,paint,lod,anim,uid)+'</g>';
+  // The HUD monocle is sized for human eyes; robots already wear their own optics.
+  if(t.cyber&&t.cyber!==3)s+=`<g data-part="cyber" data-cyber="${t.cyber}">${cyberOverMarkup(t.cyber,neon,neon2,lod,pulseCls,hoverCls,droneLeft)}</g>`;
+  s+=acc.front+props.head+headClose;
+ }
+
+ if(arms||props.front)s+=`<g data-part="activity" data-activity="${act}"${rest?` data-rest="${rest}"`:''}>${props.behindHands}${arms?.front||''}${props.front}</g>`;
+ if(floatCls)s+='</g>';
+ s+='</g></g></svg>';
+ return s;
 }
 
-// Friendly character names, deterministic from the seed. Curated given and family names are
-// combined at random; lists avoid famous given+family pairings, and Chinese pairs never repeat
-// a character. A name is a display nicety, not an identity: different seeds can share one.
+// Friendly character names, deterministic from the seed, with optional region demographic weighting.
+
 const NAME_LISTS={
- es:{given:['Lucía','Mateo','Valentina','Joaquín','Inés','Tomás','Carmen','Alba','Bruno','Elena','Hugo','Martina','Pablo','Sofía','Nico','Julián','Marisol','Rocío','Emilio','Ximena'],
-  family:['Navarro','Bermejo','Ortega','Romero','Vega','Delgado','Campos','Serrano','Robles','Prieto','Paredes','Solís','Aguilar','Castillo','Ibarra','Marín','Quintana','Arroyo']},
- zh:{given:['知夏','予安','青禾','南乔','清和','若溪','听澜','一苇','观月','时雨','小满','晚舟','明川','安歌','书白','念初','嘉木','云舒','知远','星遥'],
-  family:['林','周','陈','许','沈','江','苏','程','叶','顾','宋','白','秦','夏','温','陆']},
- en:{given:['Milo','Iris','Theo','Hazel','Felix','June','Arlo','Wren','Oscar','Mabel','Jasper','Ivy','Rowan','Clara','Ezra','Poppy','Otis','Nell','Ada','Silas'],
-  family:['Reed','Hart','Finch','Brooks','Lane','Wells','Hale','Quinn','Sutton','Marsh','Ashby','Fairley','Penrose','Holloway','Pike','Calloway']},
+ es:{given:['Lucía','Mateo','Valentina','Joaquín','Inés','Tomás','Carmen','Alba','Bruno','Elena','Hugo','Martina','Pablo','Sofía','Nico','Julián','Marisol','Rocío','Emilio','Ximena',
+   'Lucas','Daniel','Martín','Diego','Gabriel','Samuel','Adrián','Marco','Gael','Iker','Santiago','Andrés','Rafael','Mario','Javier','Manuel','Ramiro','Rubén',
+   'Lola','Paula','Daniela','Carla','Sara','Noa','Julia','Valeria','Irene','Laura','Marina','Claudia','Vera','Aitana','Celia','Lara','Nora','Mía','Gala','Candela'],
+  family:['Navarro','Bermejo','Ortega','Romero','Vega','Delgado','Campos','Serrano','Robles','Prieto','Paredes','Solís','Aguilar','Castillo','Ibarra','Marín','Quintana','Arroyo',
+   'García','Fernández','López','Martínez','Sánchez','Pérez','Gómez','Jiménez','Ruiz','Hernández','Díaz','Moreno','Muñoz','Gutiérrez','Molina','Morales','Suárez','Ortiz',
+   'Rubio','Castro','Ramos','Gil','Medina','Garrido','Cortés','Santos','Guerrero','Lozano','Cano','Méndez','Herrera','Peña','Flores','Cabrera','León','Vidal','Fuentes','Carrasco','Nieto','Pascual','Calvo','Gallego']},
+ zh:{given:['知夏','予安','青禾','南乔','清和','若溪','听澜','一苇','观月','时雨','小满','晚舟','明川','安歌','书白','念初','嘉木','云舒','知远','星遥',
+   '子涵','浩然','欣怡','雨桐','思远','佳宁','文博','晓峰','梓萱','一诺','可馨','俊熙','语嫣','明轩','诗涵','宇航','沐阳','安然','亦舒','景行','怀瑾','清越','砚秋','暮云',
+   '川','远','晨','悦','禾','屿','安','默','遥','澈','然','岚','朗','昕'],
+  family:['王','李','张','刘','陈','杨','黄','赵','吴','周','徐','孙','马','朱','胡','郭','何','林','罗','高',
+   '钱','郑','梁','谢','宋','唐','许','韩','冯','邓','曹','彭','曾','田','董','袁','蒋','余','叶','程','魏','苏','吕','丁','任','沈','姚','卢','姜','崔','钟','陆','范','金','夏','傅','方','白','秦','江','顾','温','韦','邹']},
+ en:{given:['Milo','Iris','Theo','Hazel','Felix','June','Arlo','Wren','Oscar','Mabel','Jasper','Ivy','Rowan','Clara','Ezra','Poppy','Otis','Nell','Ada','Silas',
+   'Noah','Liam','Owen','Henry','Jack','Sam','Ben','Max','Finn','Jude','Toby','Alfie','Rory','Miles','Caleb','Eli','Reuben',
+   'Ava','Lily','Grace','Ruby','Rose','Elsie','Alice','Evie','Freya','Isla','Maisie','Florence','Daisy','Matilda','Esme','Phoebe','Imogen','Willa','Beatrix'],
+  family:['Reed','Hart','Finch','Brooks','Lane','Wells','Hale','Quinn','Sutton','Marsh','Ashby','Fairley','Penrose','Holloway','Pike','Calloway',
+   'Bennett','Hayes','Foster','Fletcher','Harper','Ellis','Cole','Grant','Walsh','Price','Shaw','Bishop','Barnes','Blake','Lowe','Mercer','Sloane','Ward','Hollis',
+   'Thorne','Vance','Winslow','Abbott','Bailey','Chambers','Dalton','Everett','Garner','Hadley','Kendall','Lyons','Norris','Prescott','Rowe','Talbot','Whitaker','Wilder','Ainsley','Booker','Pembroke']},
 };
+
 const NAME_LOCALES=Object.freeze(Object.keys(NAME_LISTS));
+const REGION_LOCALE_ORDER=['zh','en','es'];
 const pickFrom=(list,random)=>list[Math.floor(random()*list.length)];
-// { name, locale, given, family }. `locales` narrows the mix; unknown entries are ignored.
+
 function characterName(seed='fuli',config={}){
- const asked=config&&Array.isArray(config.locales)?NAME_LOCALES.filter(l=>config.locales.includes(l)):[];
- const locales=asked.length?asked:NAME_LOCALES,random=seededRng('name:',String(seed));
- const locale=locales[Math.floor(random()*locales.length)],lists=NAME_LISTS[locale];
+ const c=config&&typeof config==='object'?config:{};
+ const asked=Array.isArray(c.locales)?NAME_LOCALES.filter(l=>c.locales.includes(l)):[];
+ const random=seededRng('name:',String(seed));
+ let locale;
+ if(asked.length){
+  locale=asked[Math.floor(random()*asked.length)];
+ }else if(c.region){
+  const reg=resolveRegion(c.region);
+  locale=REGION_LOCALE_ORDER[weighted(reg.locales,random())];
+ }else{
+  locale=NAME_LOCALES[Math.floor(random()*NAME_LOCALES.length)];
+ }
+ const lists=NAME_LISTS[locale];
  const given=pickFrom(lists.given,random);
  let family=pickFrom(lists.family,random);
- // A family character repeated in the given name (白书白) reads oddly; step to the next family.
  for(let i=lists.family.indexOf(family);locale==='zh'&&given.includes(family);)family=lists.family[i=(i+1)%lists.family.length];
  return Object.freeze({name:locale==='zh'?family+given:given+' '+family,locale,given,family});
 }
 
-// Public API. Render version 5 is the default; { version: 4 } and { version: 3 } redraw stored
-// identities byte-identically.
-export const VERSION='5';
-export const VERSIONS=Object.freeze(['3','4','5']);
-// Background tones (v5 uses each palette's bg; v4 also takes its shirt and accent).
-export const palettes=V4_PALETTES;
-export const hairColors=V4_HAIR;
-export const outfitColors=Object.freeze(V5_CLOTH.map(c=>Object.freeze({...c})));
-// Curated [main, accent] outfit colour pairs that random characters draw from.
-export const outfitCombos=Object.freeze(V5_COMBOS.map(pair=>Object.freeze(pair.slice())));
-export const masks=Object.freeze([...V5_MASKS,V5_RARE_MASK].map(({name,en})=>Object.freeze({name,en})));
-export const maskRate=V5_MASK_RATE;
-export const options=V5_OPTIONS;
-export const combinationCount=V5_COMBINATIONS;
-const v4Parts=Object.freeze({hairColor:V4_HAIR.map(h=>h.name),hair:V4_HAIRSTYLES.map(h=>h.name),eyes:V4_EYES.map(e=>e.name),brows:V4_BROWS.map(b=>b.name),mouth:V4_MOUTHS.map(m=>m.name),outfit:V4_OUTFITS.map(o=>o.name),accessory:V4_ACCESSORIES.slice()});
-// Display names for every selectable v5 part, in trait index order.
-export const partNames=Object.freeze({...v4Parts,outfitColor:V5_CLOTH.map(c=>c.name),outfitAccent:V5_CLOTH.map(c=>c.name),accessory:V5_ACCESSORIES.slice(),hatPose:V5_HAT_POSES.slice()});
-export const v3=Object.freeze({VERSION:V3_VERSION,palettes:V3_PALETTES,options:V3_OPTIONS,combinationCount:V3_COMBINATIONS,getTraits:getTraitsV3,createAvatar:createAvatarV3});
-export const v4=Object.freeze({VERSION:'4',palettes:V4_PALETTES,options:V4_OPTIONS,combinationCount:V4_COMBINATIONS,partNames:v4Parts,getTraits:getTraitsV4,createAvatar:createAvatarV4});
-const versionOf=config=>{const v=config&&typeof config==='object'?String(config.version):'';return v==='3'||v==='4'?v:'5';};
-const objectOr=o=>o&&typeof o==='object'?o:{};
-export function getTraits(seed='fuli',overrides={},config={}){const v=versionOf(config);return v==='3'?getTraitsV3(seed,objectOr(overrides)):v==='4'?getTraitsV4(seed,overrides):getTraitsV5(seed,overrides);}
-export function createAvatar(seed='fuli',config={}){const v=versionOf(config);return v==='3'?createAvatarV3(seed,config):v==='4'?createAvatarV4(seed,config):createAvatarV5(seed,config);}
-// Opt-in easter eggs (render versions 4 and 5): createAvatar(seed, { eggs: true }) draws one for
-// eggRate of seeds (one in eight); { egg: id } forces one; { animate: false } keeps it still.
-// getEgg says which egg a seed would show.
-export const eggs=Object.freeze(V4_EGGS.map(({id,name,en,loop})=>Object.freeze({id,name,en,loop})));
-export const eggRate=V4_EGG_RATE;
-export function getEgg(seed='fuli',overrides={},config={}){
- const v=versionOf(config);if(v==='3')return null;
- const e=v==='4'?getEggV4(seed,overrides):getEggV5(seed,overrides);
- return e?eggs.find(x=>x.id===e.id):null;
-}
-// A still frame `seconds` into an egg's animation (`loop` seconds long), e.g. for GIF export.
-export function freezeFrame(svg,seconds){return v4FreezeFrame(svg,seconds);}
-// Character names mixed across Spanish, Chinese and English, deterministic from the seed.
+
+export const VERSION=RENDER_VERSION;
+export const palettes=Object.freeze(PALETTES.map(p=>Object.freeze({...p})));
+export const cyberPalettes=Object.freeze(CYBER_PALETTES.map(p=>Object.freeze({...p})));
+export const skins=Object.freeze(SKINS.map(s=>Object.freeze({...s})));
+export const eyeColors=Object.freeze(EYE_COLORS.map(e=>Object.freeze({...e})));
+export const hairColors=Object.freeze(HAIR_COLORS.map(h=>Object.freeze({...h})));
+export const outfitColors=Object.freeze(CLOTH_COLORS.map(c=>Object.freeze({...c})));
+export const robotChassis=Object.freeze(ROBOT_CHASSIS.map(c=>Object.freeze({...c})));
+export const outfitCombos=Object.freeze(OUTFIT_COMBOS.map(pair=>Object.freeze(pair.slice())));
+export const forms=Object.freeze(FORMS.map(f=>Object.freeze({...f})));
+export const cyberMods=Object.freeze(CYBER_MODS.map(m=>Object.freeze({...m})));
+export const eggs=Object.freeze(EGGS.map(e=>Object.freeze({...e})));
+export const activities=Object.freeze(ACTIVITIES.map(a=>Object.freeze({...a})));
+export const restStyles=Object.freeze(REST_STYLES.map(r=>Object.freeze({...r})));
+/** How this seed rests: 'sleep' or 'coffee' for humans (or the given `rest`), 'charge' for robots and androids. */
+export function restStyle(seed='fuli',config={}){const c=config&&typeof config==='object'?config:{};return restStyleFor(seed,getTraits(seed,c.traits||{},c).form,c.rest);}
+export const namedEggSeeds=NAMED_EGG_SEEDS;
+export const namedFormSeeds=NAMED_FORM_SEEDS;
+export const regions=Object.freeze(Object.values(REGION_PRESETS).map(r=>Object.freeze({id:r.id,name:r.name})));
+export function regionForCountry(code){return mapCountryToRegion(code);}
+export const options=OPTIONS;
+export const combinationCount=COMBINATIONS;
+
+export const partNames=Object.freeze({
+ form:FORMS.map(f=>f.name),
+ palette:PALETTES.map(p=>p.name),
+ skin:SKINS.map(s=>s.name),
+ eyeColor:EYE_COLORS.map(e=>e.name),
+ hairColor:HAIR_COLORS.map(h=>h.name),
+ hair:HAIRSTYLES.map(h=>h.name),
+ pose:POSES.map(p=>p.name),
+ eyes:EYES.map(e=>e.name),
+ brows:BROWS.map(b=>b.name),
+ mouth:MOUTHS.map(m=>m.name),
+ outfit:OUTFITS.map(o=>o.name),
+ outfitColor:CLOTH_COLORS.map(c=>c.name),
+ outfitAccent:CLOTH_COLORS.map(c=>c.name),
+ accessory:ACCESSORIES.slice(),
+ cyber:CYBER_MODS.map(m=>m.name),
+ egg:EGGS.map(e=>e.name),
+});
+
+export function getTraits(seed='fuli',overrides={},config={}){return renderTraits(seed,overrides,config);}
+export function createAvatar(seed='fuli',config={}){return renderAvatar(seed,config);}
+
 export const nameLocales=NAME_LOCALES;
-// nameDetails adds { locale, given, family }; config.locales narrows the mix, e.g. ['zh'].
 export function nameFor(seed='fuli',config={}){return characterName(seed,config).name;}
 export function nameDetails(seed='fuli',config={}){return characterName(seed,config);}

@@ -55,7 +55,7 @@ export const CURATED_STAGE_META = Object.freeze({
     span: 'wide',
     accent: '#34543B',
     accentAlt: '#C9773F',
-    logo: './portal/assets/brands/fuli-avatar-logo.svg',
+    logo: './portal/assets/brands/fuli-avatar-logo.svg?v=2',
     order: 4,
   },
   jianxiang: {
@@ -218,7 +218,7 @@ export const PROJECT_BLURBS = Object.freeze({
   },
   DingDongBuddy: { zh: '本地 AI Agent 的桌面小伙伴，剪贴板与提醒一手掌握', en: 'A desktop companion for your clipboard and local AI agents.' },
   phonebridge: { zh: '让 AI 看见屏幕，替你点按、滑动和打字的安卓桥', en: 'Lets your AI see, tap, swipe and type on your Android phone.' },
-  'fuli-avatar': { zh: '零依赖、确定性生成的 SVG 角色头像', en: 'Dependency-free, deterministic SVG character avatars.' },
+  'fuli-avatar': { zh: '零依赖扁平 Q 版 SVG 头像 · 人类、机器人、赛博与实时动作', en: 'Zero-dependency flat-chibi SVG avatars with robots, cyberpunk & live actions.' },
   jianxiang: { zh: '图像与留白的排版小工坊，可离线安装', en: 'A pocket studio for images and negative space, works offline.' },
   'dingdong-voices': { zh: '叮咚社区提示音库，每段不超过 3 秒', en: 'Community notification sounds for DingDong, 3 seconds or less.' },
   '3d-solar-system': { zh: '用虚拟摇杆漫游的 Three.js 3D 太阳系', en: 'Fly through a Three.js solar system with a virtual joystick.' },

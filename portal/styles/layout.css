@@ -1095,7 +1095,7 @@ body.is-zero-g .portal-card {
   margin-right: 6px;
 }
 
-/* Live Interactive 3-Portrait fuli-avatar v5 Stage */
+/* Live Interactive 3-Portrait fuli-avatar Stage */
 .fuli-avatar-stage {
   position: absolute;
   inset: 0;
@@ -1119,12 +1119,12 @@ body.is-zero-g .portal-card {
 .avatar-portrait-card {
   width: clamp(68px, 7.6vw, 98px);
   height: clamp(68px, 7.6vw, 98px);
-  border-radius: 16px;
+  border-radius: 18px;
   overflow: hidden;
   border: 1.5px solid var(--hairline-strong);
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.16);
   transition: transform 0.38s var(--ease-spring), box-shadow 0.3s ease;
-  background: #F6F5EF;
+  background: transparent;
 }
 
 .avatar-portrait-card svg {

@@ -1,4 +1,4 @@
-// Authentic Brand-Coupled Kinetic Art Engines + Real fuli-avatar v5 SVG Portrait Stage.
+// Authentic Brand-Coupled Kinetic Art Engines + Real fuli-avatar Live SVG Portrait Stage.
 // Runs a single shared requestAnimationFrame loop over visible canvas tiles.
 
 import { createAvatar, nameFor } from '../vendor/fuli-avatar.js';
@@ -1011,7 +1011,7 @@ const ART_RENDERERS = {
   },
 };
 
-// Mounts a live interactive 3-character SVG stage powered by the REAL fuli-avatar v5 engine!
+// Mounts a live interactive 3-character SVG stage powered by the REAL fuli-avatar engine!
 export function mountLiveFuliAvatarStage(stageEl) {
   const wrap = document.createElement('div');
   wrap.className = 'fuli-avatar-stage';
@@ -1035,26 +1035,55 @@ export function mountLiveFuliAvatarStage(stageEl) {
   wrap.append(trio, footer);
   stageEl.prepend(wrap);
 
-  const CURATED_SEEDS = [
-    ['jevons-architect', 'fuli-sage-7', 'aurora-cat'],
-    ['dingdong-pal', 'tonborg-lead', 'solaris-pilot'],
-    ['jade-craft-8', 'swiss-grid-3', 'cyber-poet'],
-    ['velvet-owl', 'neon-monk-5', 'kintsugi-9'],
+  const CURATED_BATCHES = [
+    [
+      { seed: 'ydys-muse-3', cfg: { region: 'CN', activity: 'resting', rest: 'coffee' } },
+      { seed: 'jevons-studio-8', cfg: { region: 'CN', activity: 'working' } },
+      { seed: 'fuli-walle', cfg: { activity: 'idle' } },
+    ],
+    [
+      { seed: 'fuli-neko', cfg: { activity: 'idle' } },
+      { seed: 'fuli-cyber', cfg: { cyberpunk: true, activity: 'working' } },
+      { seed: 'fuli-mecha', cfg: { cyberpunk: true, activity: 'idle' } },
+    ],
+    [
+      { seed: 'ydys-coffee-7', cfg: { region: 'CN', activity: 'resting', rest: 'coffee' } },
+      { seed: 'fuli-agent-11', cfg: { region: 'CN', activity: 'idea' } },
+      { seed: 'fuli-bot', cfg: { activity: 'celebrate' } },
+    ],
+    [
+      { seed: 'fuli-tv', cfg: { activity: 'idle' } },
+      { seed: 'fuli-astro', cfg: { region: 'CN', activity: 'celebrate' } },
+      { seed: 'ydys-thinker-5', cfg: { region: 'CN', activity: 'thinking' } },
+    ],
+  ];
+  const ROLL_ACTS = [
+    { activity: 'idle' },
+    { activity: 'working' },
+    { activity: 'idea' },
+    { activity: 'thinking' },
+    { activity: 'celebrate' },
+    { activity: 'resting', rest: 'coffee' },
   ];
   let batchIdx = 0;
 
-  const renderTrio = (seeds) => {
+  const renderTrio = (entries) => {
     trio.innerHTML = '';
-    seeds.forEach((seed, idx) => {
+    entries.forEach(({ seed, cfg }, idx) => {
       const slot = document.createElement('div');
       slot.className = `avatar-portrait-card is-pos-${idx}`;
-      slot.innerHTML = createAvatar(seed, { eggs: true });
+      slot.innerHTML = createAvatar(seed, {
+        size: 192,
+        animated: true,
+        rounded: false,
+        ...cfg,
+      });
       trio.appendChild(slot);
     });
-    nameBadge.textContent = `✦ ${nameFor(seeds[1])}`;
+    nameBadge.textContent = `✦ ${nameFor(entries[1].seed, { region: entries[1].cfg?.region || 'CN' })}`;
   };
 
-  renderTrio(CURATED_SEEDS[0]);
+  renderTrio(CURATED_BATCHES[0]);
 
   const rollNext = (e) => {
     if (e) {
@@ -1062,16 +1091,18 @@ export function mountLiveFuliAvatarStage(stageEl) {
       e.stopPropagation();
     }
     synth.playClick();
-    batchIdx = (batchIdx + 1) % (CURATED_SEEDS.length + 4);
-    const nextSeeds =
-      batchIdx < CURATED_SEEDS.length
-        ? CURATED_SEEDS[batchIdx]
-        : [
-            `ydys-${Math.random().toString(36).slice(2, 7)}`,
-            `fuli-${Math.random().toString(36).slice(2, 7)}`,
-            `egg-${Math.random().toString(36).slice(2, 7)}`,
-          ];
-    renderTrio(nextSeeds);
+    batchIdx = (batchIdx + 1) % (CURATED_BATCHES.length + 4);
+    if (batchIdx < CURATED_BATCHES.length) {
+      renderTrio(CURATED_BATCHES[batchIdx]);
+      return;
+    }
+    const cyberRoll = batchIdx % 2 === 1;
+    const pickAct = () => ROLL_ACTS[Math.floor(Math.random() * ROLL_ACTS.length)];
+    renderTrio([
+      { seed: `ydys-${Math.random().toString(36).slice(2, 7)}`, cfg: { region: 'CN', cyberpunk: cyberRoll, ...pickAct() } },
+      { seed: `fuli-${Math.random().toString(36).slice(2, 7)}`, cfg: { region: 'CN', cyberpunk: cyberRoll, ...pickAct() } },
+      { seed: Math.random() < 0.45 ? 'fuli-walle' : `bot-${Math.random().toString(36).slice(2, 7)}`, cfg: { cyberpunk: cyberRoll, traits: Math.random() < 0.65 ? { form: 1 + Math.floor(Math.random() * 7) } : {} } },
+    ]);
   };
 
   rollBtn.addEventListener('click', rollNext);
