@@ -1,7 +1,7 @@
 {
   "owner": "JevonsCode",
   "domain": "有点.意思.com",
-  "syncedAt": "2026-12-02T02:26:11.732Z",
+  "syncedAt": "2026-12-03T07:17:22.506Z",
   "count": 21,
   "items": [
     {
@@ -94,7 +94,7 @@
         "mcp"
       ],
       "stars": 11,
-      "pushedAt": "2026-12-01T18:02:45Z",
+      "pushedAt": "2026-12-02T23:20:31Z",
       "repoUrl": "https://github.com/JevonsCode/fuli",
       "localSubpath": false
     },
@@ -106,7 +106,7 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-11-06T17:51:41Z",
+      "pushedAt": "2026-12-02T02:28:50Z",
       "repoUrl": "https://github.com/JevonsCode/fuli-avatar",
       "localSubpath": false
     },
@@ -224,7 +224,7 @@
         "open-source"
       ],
       "stars": 0,
-      "pushedAt": "2026-12-01T21:32:52Z",
+      "pushedAt": "2026-12-02T02:31:54Z",
       "repoUrl": "https://github.com/JevonsCode/phonebridge",
       "localSubpath": false
     },
@@ -271,7 +271,7 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-11-29T21:34:53Z",
+      "pushedAt": "2026-12-02T12:16:22Z",
       "repoUrl": "https://github.com/JevonsCode/union-lotto",
       "localSubpath": false
     }
