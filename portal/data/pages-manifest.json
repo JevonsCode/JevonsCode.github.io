@@ -1,8 +1,8 @@
 {
   "owner": "JevonsCode",
   "domain": "有点.意思.com",
-  "syncedAt": "2026-12-13T04:24:42.011Z",
-  "count": 21,
+  "syncedAt": "2026-12-13T21:33:21.691Z",
+  "count": 19,
   "items": [
     {
       "slug": "__temporary__",
@@ -53,18 +53,6 @@
       "localSubpath": false
     },
     {
-      "slug": "dingdong-voices",
-      "pageTitle": "声音库 · DingDong",
-      "reachable": true,
-      "description": "Community notification sounds for DingDongBuddy. Submit sounds of 3 seconds or less through Issues.",
-      "language": "JavaScript",
-      "topics": [],
-      "stars": 0,
-      "pushedAt": "2026-11-07T12:38:01Z",
-      "repoUrl": "https://github.com/JevonsCode/dingdong-voices",
-      "localSubpath": false
-    },
-    {
       "slug": "DingDongBuddy",
       "pageTitle": "DingDong — a desktop companion for your clipboard and AI Agents",
       "reachable": true,
@@ -94,7 +82,7 @@
         "mcp"
       ],
       "stars": 11,
-      "pushedAt": "2026-12-11T17:05:48Z",
+      "pushedAt": "2026-12-13T14:59:32Z",
       "repoUrl": "https://github.com/JevonsCode/fuli",
       "localSubpath": false
     },
@@ -249,18 +237,6 @@
       "stars": 0,
       "pushedAt": "2025-08-05T08:12:21Z",
       "repoUrl": "https://github.com/JevonsCode/tools",
-      "localSubpath": false
-    },
-    {
-      "slug": "typescript-interface-generate-markdown",
-      "pageTitle": "示例 | typescript-interface-generate-markdown",
-      "reachable": true,
-      "description": "⬇️ get interface to generate markdown",
-      "language": "TypeScript",
-      "topics": [],
-      "stars": 0,
-      "pushedAt": "2025-06-11T09:40:55Z",
-      "repoUrl": "https://github.com/JevonsCode/typescript-interface-generate-markdown",
       "localSubpath": false
     },
     {
