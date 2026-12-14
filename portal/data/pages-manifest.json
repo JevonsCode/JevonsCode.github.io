@@ -1,8 +1,8 @@
 {
   "owner": "JevonsCode",
   "domain": "有点.意思.com",
-  "syncedAt": "2026-12-13T21:33:21.691Z",
-  "count": 19,
+  "syncedAt": "2026-12-14T14:02:10.379Z",
+  "count": 21,
   "items": [
     {
       "slug": "__temporary__",
@@ -50,6 +50,18 @@
       "stars": 0,
       "pushedAt": "2025-06-05T16:56:58Z",
       "repoUrl": "https://github.com/JevonsCode/check-version",
+      "localSubpath": false
+    },
+    {
+      "slug": "dingdong-voices",
+      "pageTitle": "声音库 · DingDong",
+      "reachable": true,
+      "description": "Community notification sounds for DingDongBuddy. Submit sounds of 3 seconds or less through Issues.",
+      "language": "JavaScript",
+      "topics": [],
+      "stars": 0,
+      "pushedAt": "2026-11-07T12:38:01Z",
+      "repoUrl": "https://github.com/JevonsCode/dingdong-voices",
       "localSubpath": false
     },
     {
@@ -240,6 +252,18 @@
       "localSubpath": false
     },
     {
+      "slug": "typescript-interface-generate-markdown",
+      "pageTitle": "示例 | typescript-interface-generate-markdown",
+      "reachable": true,
+      "description": "⬇️ get interface to generate markdown",
+      "language": "TypeScript",
+      "topics": [],
+      "stars": 0,
+      "pushedAt": "2025-06-11T09:40:55Z",
+      "repoUrl": "https://github.com/JevonsCode/typescript-interface-generate-markdown",
+      "localSubpath": false
+    },
+    {
       "slug": "union-lotto",
       "pageTitle": "UNION LOTTO",
       "reachable": true,
@@ -247,7 +271,7 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-12-11T06:58:07Z",
+      "pushedAt": "2026-12-14T04:51:14Z",
       "repoUrl": "https://github.com/JevonsCode/union-lotto",
       "localSubpath": false
     }
