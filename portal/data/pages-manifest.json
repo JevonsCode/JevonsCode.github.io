@@ -1,7 +1,7 @@
 {
   "owner": "JevonsCode",
   "domain": "有点.意思.com",
-  "syncedAt": "2026-12-14T14:02:10.379Z",
+  "syncedAt": "2026-12-15T13:55:32.368Z",
   "count": 21,
   "items": [
     {
@@ -207,7 +207,7 @@
     },
     {
       "slug": "phonebridge",
-      "pageTitle": "PhoneBridge — 让 AI 用上你的安卓手机",
+      "pageTitle": "PhoneBridge — 让 AI 操作你授权的手机应用",
       "reachable": true,
       "description": "Connect your AI assistant to Android: see the screen, tap, swipe and type through the PhoneBridge App.",
       "language": "Dart",
@@ -224,7 +224,7 @@
         "open-source"
       ],
       "stars": 0,
-      "pushedAt": "2026-12-05T06:08:35Z",
+      "pushedAt": "2026-12-15T04:18:41Z",
       "repoUrl": "https://github.com/JevonsCode/phonebridge",
       "localSubpath": false
     },
