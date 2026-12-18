@@ -1,7 +1,7 @@
 {
   "owner": "JevonsCode",
   "domain": "有点.意思.com",
-  "syncedAt": "2026-12-18T05:20:54.596Z",
+  "syncedAt": "2026-12-18T12:43:21.574Z",
   "count": 21,
   "items": [
     {
@@ -94,7 +94,7 @@
         "mcp"
       ],
       "stars": 11,
-      "pushedAt": "2026-12-17T16:32:48Z",
+      "pushedAt": "2026-12-18T08:39:15Z",
       "repoUrl": "https://github.com/JevonsCode/fuli",
       "localSubpath": false
     },
@@ -106,7 +106,7 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-12-02T02:28:50Z",
+      "pushedAt": "2026-12-18T07:56:38Z",
       "repoUrl": "https://github.com/JevonsCode/fuli-avatar",
       "localSubpath": false
     },
