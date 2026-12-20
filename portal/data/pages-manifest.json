@@ -1,8 +1,8 @@
 {
   "owner": "JevonsCode",
   "domain": "有点.意思.com",
-  "syncedAt": "2026-12-20T12:13:53.490Z",
-  "count": 21,
+  "syncedAt": "2026-12-20T17:21:29.903Z",
+  "count": 22,
   "items": [
     {
       "slug": "__temporary__",
@@ -24,7 +24,7 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2025-10-22T08:39:00Z",
+      "pushedAt": "2026-12-20T16:28:45Z",
       "repoUrl": "https://github.com/JevonsCode/3d-solar-system",
       "localSubpath": false
     },
@@ -36,7 +36,7 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-03-20T04:12:44Z",
+      "pushedAt": "2026-12-20T16:28:42Z",
       "repoUrl": "https://github.com/JevonsCode/astron-solar-system",
       "localSubpath": false
     },
@@ -60,7 +60,7 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-11-07T12:38:01Z",
+      "pushedAt": "2026-12-20T16:27:56Z",
       "repoUrl": "https://github.com/JevonsCode/dingdong-voices",
       "localSubpath": false
     },
@@ -72,8 +72,20 @@
       "language": "Dart",
       "topics": [],
       "stars": 6,
-      "pushedAt": "2026-11-30T08:54:46Z",
+      "pushedAt": "2026-12-20T16:29:32Z",
       "repoUrl": "https://github.com/JevonsCode/DingDongBuddy",
+      "localSubpath": false
+    },
+    {
+      "slug": "earth-collision",
+      "pageTitle": "TERRACIDE — Two Earths Colliding | Real-Time 3D Cinema Simulation",
+      "reachable": true,
+      "description": "TERRACIDE - real-time 3D two Earths colliding cinema simulation",
+      "language": "TypeScript",
+      "topics": [],
+      "stars": 0,
+      "pushedAt": "2026-12-20T17:05:43Z",
+      "repoUrl": "https://github.com/JevonsCode/earth-collision",
       "localSubpath": false
     },
     {
@@ -106,7 +118,7 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-12-18T07:56:38Z",
+      "pushedAt": "2026-12-20T16:28:00Z",
       "repoUrl": "https://github.com/JevonsCode/fuli-avatar",
       "localSubpath": false
     },
@@ -224,7 +236,7 @@
         "open-source"
       ],
       "stars": 0,
-      "pushedAt": "2026-12-17T09:24:08Z",
+      "pushedAt": "2026-12-20T16:27:44Z",
       "repoUrl": "https://github.com/JevonsCode/phonebridge",
       "localSubpath": false
     },
@@ -271,7 +283,7 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-12-17T18:51:19Z",
+      "pushedAt": "2026-12-20T16:27:23Z",
       "repoUrl": "https://github.com/JevonsCode/union-lotto",
       "localSubpath": false
     }
