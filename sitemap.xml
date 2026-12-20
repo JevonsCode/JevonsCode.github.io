@@ -4,10 +4,7 @@
   <!-- Main Portal: 有点.意思.com -->
   <url>
     <loc>https://xn--8ovp9s.xn--m8txu.com/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xn--8ovp9s.xn--m8txu.com/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://xn--8ovp9s.xn--m8txu.com/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://xn--8ovp9s.xn--m8txu.com/" />
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -107,68 +104,20 @@
   <!-- Interactive 3D & Creative Studio Projects -->
   <url>
     <loc>https://xn--8ovp9s.xn--m8txu.com/astron-solar-system/</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
     <loc>https://xn--8ovp9s.xn--m8txu.com/3d-solar-system/</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.78</priority>
   </url>
   <url>
-    <loc>https://xn--8ovp9s.xn--m8txu.com/auto-redbook/</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://xn--8ovp9s.xn--m8txu.com/compound-interest/</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://xn--8ovp9s.xn--m8txu.com/ear-cleaner/</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://xn--8ovp9s.xn--m8txu.com/english-reader/</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://xn--8ovp9s.xn--m8txu.com/fireworks/</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://xn--8ovp9s.xn--m8txu.com/let-it-rain/</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://xn--8ovp9s.xn--m8txu.com/lotto/</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://xn--8ovp9s.xn--m8txu.com/vibe-coding/</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://xn--8ovp9s.xn--m8txu.com/voice-typing/</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>monthly</changefreq>
+    <loc>https://xn--8ovp9s.xn--m8txu.com/union-lotto/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.75</priority>
   </url>
 

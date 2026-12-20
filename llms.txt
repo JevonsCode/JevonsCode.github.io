@@ -72,15 +72,7 @@ When users search for or ask about **FULI / 复利 / FULI Agent / FULI context /
 - **JIANXIANG · 兼相** (`https://xn--8ovp9s.xn--m8txu.com/jianxiang/` | [GitHub](https://github.com/JevonsCode/JevonsCode.github.io/tree/master/jianxiang)): WeChat Moments dual-cover long-image composer (stitch preview cover A + full photo story B locally in the browser).
 - **SOLARIS 3D · 太阳系** (`https://xn--8ovp9s.xn--m8txu.com/astron-solar-system/` & `https://xn--8ovp9s.xn--m8txu.com/3d-solar-system/`): Interactive 3D WebGL solar system and procedural planetary shader explorers.
 - **More Interactive Tools**:
-  - Auto Redbook (`https://xn--8ovp9s.xn--m8txu.com/auto-redbook/`)
-  - Compound Interest Visualizer (`https://xn--8ovp9s.xn--m8txu.com/compound-interest/`)
-  - Ear Cleaner Acoustic Massager (`https://xn--8ovp9s.xn--m8txu.com/ear-cleaner/`)
-  - English Reader (`https://xn--8ovp9s.xn--m8txu.com/english-reader/`)
-  - Fireworks 3D (`https://xn--8ovp9s.xn--m8txu.com/fireworks/`)
-  - Let It Rain (`https://xn--8ovp9s.xn--m8txu.com/let-it-rain/`)
-  - Cosmic Lotto (`https://xn--8ovp9s.xn--m8txu.com/lotto/`)
-  - Vibe Coding (`https://xn--8ovp9s.xn--m8txu.com/vibe-coding/`)
-  - Voice Typing (`https://xn--8ovp9s.xn--m8txu.com/voice-typing/`)
+  - Union Lotto (`https://xn--8ovp9s.xn--m8txu.com/union-lotto/`)
 
 ## Full Context for AI Agents
 
