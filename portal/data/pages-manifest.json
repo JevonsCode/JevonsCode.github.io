@@ -1,8 +1,8 @@
 {
   "owner": "JevonsCode",
   "domain": "有点.意思.com",
-  "syncedAt": "2026-12-26T13:00:16.856Z",
-  "count": 22,
+  "syncedAt": "2026-12-26T21:48:33.480Z",
+  "count": 24,
   "items": [
     {
       "slug": "__temporary__",
@@ -38,6 +38,18 @@
       "stars": 0,
       "pushedAt": "2026-12-20T16:28:42Z",
       "repoUrl": "https://github.com/JevonsCode/astron-solar-system",
+      "localSubpath": false
+    },
+    {
+      "slug": "bobogarden",
+      "pageTitle": "啵啵水庭 · 四季果冻消除",
+      "reachable": true,
+      "description": "啵啵水庭 · 一笔划完 49 颗果冻。四季主线、每日挑战、自在模式，支持手机和电脑。",
+      "language": "JavaScript",
+      "topics": [],
+      "stars": 0,
+      "pushedAt": "2026-12-26T18:45:49Z",
+      "repoUrl": "https://github.com/JevonsCode/bobogarden",
       "localSubpath": false
     },
     {
@@ -285,6 +297,18 @@
       "stars": 0,
       "pushedAt": "2026-12-24T19:47:46Z",
       "repoUrl": "https://github.com/JevonsCode/union-lotto",
+      "localSubpath": false
+    },
+    {
+      "slug": "whaleweave",
+      "pageTitle": "鲸织星海 · Whaleweave",
+      "reachable": true,
+      "description": "鲸织星海 · 画出鲸的航线，让星光在交点换乘。36 航、每日星图与自由绘画。",
+      "language": "JavaScript",
+      "topics": [],
+      "stars": 0,
+      "pushedAt": "2026-12-26T19:30:41Z",
+      "repoUrl": "https://github.com/JevonsCode/whaleweave",
       "localSubpath": false
     }
   ]
