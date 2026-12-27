@@ -1,8 +1,8 @@
 {
   "owner": "JevonsCode",
   "domain": "有点.意思.com",
-  "syncedAt": "2026-12-26T21:48:33.480Z",
-  "count": 24,
+  "syncedAt": "2026-12-27T05:43:36.429Z",
+  "count": 26,
   "items": [
     {
       "slug": "__temporary__",
@@ -26,6 +26,18 @@
       "stars": 0,
       "pushedAt": "2026-12-20T16:28:45Z",
       "repoUrl": "https://github.com/JevonsCode/3d-solar-system",
+      "localSubpath": false
+    },
+    {
+      "slug": "afterbonk",
+      "pageTitle": "砰！倒带 · Afterbonk",
+      "reachable": true,
+      "description": "砰！倒带 · 拽出一块木头，打散 24 座立体模型，倒带后换个角度出第二拳。",
+      "language": "JavaScript",
+      "topics": [],
+      "stars": 0,
+      "pushedAt": "2026-12-27T03:43:09Z",
+      "repoUrl": "https://github.com/JevonsCode/afterbonk",
       "localSubpath": false
     },
     {
@@ -144,6 +156,18 @@
       "stars": 0,
       "pushedAt": "2025-12-10T02:05:59Z",
       "repoUrl": "https://github.com/JevonsCode/game-score-website",
+      "localSubpath": false
+    },
+    {
+      "slug": "grainspin",
+      "pageTitle": "木旋社 · Grainspin",
+      "reachable": true,
+      "description": "木旋社 · 小小的 3D 车木工坊。削形、磨光、描金，把做好的木器送给朋友。",
+      "language": "JavaScript",
+      "topics": [],
+      "stars": 0,
+      "pushedAt": "2026-12-27T03:47:22Z",
+      "repoUrl": "https://github.com/JevonsCode/grainspin",
       "localSubpath": false
     },
     {
