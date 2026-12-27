@@ -1,8 +1,8 @@
 {
   "owner": "JevonsCode",
   "domain": "有点.意思.com",
-  "syncedAt": "2026-12-27T05:43:36.429Z",
-  "count": 26,
+  "syncedAt": "2026-12-27T13:14:42.576Z",
+  "count": 27,
   "items": [
     {
       "slug": "__temporary__",
@@ -74,6 +74,18 @@
       "stars": 0,
       "pushedAt": "2025-06-05T16:56:58Z",
       "repoUrl": "https://github.com/JevonsCode/check-version",
+      "localSubpath": false
+    },
+    {
+      "slug": "clockout-club",
+      "pageTitle": "下班拳馆 · CLOCK OUT",
+      "reachable": true,
+      "description": "下班拳馆 · First-person 3D arcade boxing against 18 breakable office machines",
+      "language": "JavaScript",
+      "topics": [],
+      "stars": 0,
+      "pushedAt": "2026-12-27T08:31:19Z",
+      "repoUrl": "https://github.com/JevonsCode/clockout-club",
       "localSubpath": false
     },
     {
@@ -166,7 +178,7 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-12-27T03:47:22Z",
+      "pushedAt": "2026-12-27T08:14:31Z",
       "repoUrl": "https://github.com/JevonsCode/grainspin",
       "localSubpath": false
     },
