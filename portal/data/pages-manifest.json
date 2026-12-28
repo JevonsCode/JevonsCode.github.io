@@ -1,7 +1,7 @@
 {
   "owner": "JevonsCode",
   "domain": "有点.意思.com",
-  "syncedAt": "2026-12-28T06:29:02.883Z",
+  "syncedAt": "2026-12-28T22:26:53.231Z",
   "count": 27,
   "items": [
     {
@@ -102,13 +102,13 @@
     },
     {
       "slug": "DingDongBuddy",
-      "pageTitle": "DingDong — a desktop companion for your clipboard and AI Agents",
+      "pageTitle": "DingDong — Clipboard history, AI resources and reminders",
       "reachable": true,
       "description": "Desktop companion for local AI agents",
       "language": "Dart",
       "topics": [],
       "stars": 6,
-      "pushedAt": "2026-12-20T16:29:32Z",
+      "pushedAt": "2026-12-28T17:07:08Z",
       "repoUrl": "https://github.com/JevonsCode/DingDongBuddy",
       "localSubpath": false
     },
