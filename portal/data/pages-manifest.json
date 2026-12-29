@@ -1,7 +1,7 @@
 {
   "owner": "JevonsCode",
   "domain": "有点.意思.com",
-  "syncedAt": "2026-12-29T07:04:35.339Z",
+  "syncedAt": "2026-12-29T19:56:44.606Z",
   "count": 27,
   "items": [
     {
@@ -108,7 +108,7 @@
       "language": "Dart",
       "topics": [],
       "stars": 6,
-      "pushedAt": "2026-12-28T17:07:08Z",
+      "pushedAt": "2026-12-29T16:17:13Z",
       "repoUrl": "https://github.com/JevonsCode/DingDongBuddy",
       "localSubpath": false
     },
@@ -142,7 +142,7 @@
         "mcp"
       ],
       "stars": 11,
-      "pushedAt": "2026-12-23T07:47:39Z",
+      "pushedAt": "2026-12-29T19:08:02Z",
       "repoUrl": "https://github.com/JevonsCode/fuli",
       "localSubpath": false
     },
