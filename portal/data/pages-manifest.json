@@ -1,8 +1,8 @@
 {
   "owner": "JevonsCode",
   "domain": "有点.意思.com",
-  "syncedAt": "2026-12-30T08:05:33.524Z",
-  "count": 27,
+  "syncedAt": "2026-12-30T09:54:12.976Z",
+  "count": 28,
   "items": [
     {
       "slug": "__temporary__",
@@ -102,7 +102,7 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-12-30T08:01:34Z",
+      "pushedAt": "2026-12-30T09:15:41Z",
       "repoUrl": "https://github.com/JevonsCode/clockout-club",
       "localSubpath": false,
       "cover": {
@@ -147,7 +147,7 @@
       "language": "TypeScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-12-20T17:05:43Z",
+      "pushedAt": "2026-12-30T09:40:56Z",
       "repoUrl": "https://github.com/JevonsCode/earth-collision",
       "localSubpath": false
     },
@@ -346,6 +346,27 @@
       "pushedAt": "2025-08-05T08:12:21Z",
       "repoUrl": "https://github.com/JevonsCode/tools",
       "localSubpath": false
+    },
+    {
+      "slug": "touch-detector",
+      "pageTitle": "屏幕触控 &amp; 误触长按检测仪",
+      "reachable": true,
+      "description": "屏幕触控与误触长按检测仪 — Mobile ghost-touch & long-press diagnostic page",
+      "language": "JavaScript",
+      "topics": [],
+      "stars": 0,
+      "pushedAt": "2026-12-30T09:53:20Z",
+      "repoUrl": "https://github.com/JevonsCode/touch-detector",
+      "localSubpath": false,
+      "cover": {
+        "version": 1,
+        "title": "触控误触检测仪",
+        "zh": "检测屏幕误触与长按",
+        "en": "Touch & ghost-press",
+        "tag": "TOOL",
+        "accent": "#22D3EE",
+        "revision": "9be8afb59a3744fa"
+      }
     },
     {
       "slug": "typescript-interface-generate-markdown",
