@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="portal:cover" content="1">
+  <meta name="portal:tag" content="STUDIO">
+  <meta name="portal:accent" content="#498CFE">
+  <!-- Optional plain text metadata: portal:title, portal:zh, portal:en -->
+  <title>Interactive cover</title>
+  <style>
+    body { margin: 0; background: #090f24; overflow: hidden }
+    canvas { display: block; width: 100vw; height: 100vh; touch-action: pan-y }
+  </style>
+</head>
+<body>
+<canvas></canvas>
+<script>
+  // A playable starting point. Replace draw() with your project's artwork.
+  const accent = document.querySelector('[name="portal:accent"]').content;
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const points = new Map();
+  let w, h, last = 0;
+
+  function resize() {
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    const scale = Math.min(2, devicePixelRatio);
+    canvas.width = w * scale;
+    canvas.height = h * scale;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    draw(0);
+  }
+
+  function draw(t) {
+    const sky = ctx.createLinearGradient(0, 0, w, h);
+    sky.addColorStop(0, '#081127');
+    sky.addColorStop(0.45, accent + '58');
+    sky.addColorStop(1, '#16132F');
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+    // Pluck a flowing ribbon of strings with one or more fingertips.
+    for (let i = 0; i <= 28; i++) {
+      const q = i / 28;
+      ctx.strokeStyle = i === 14 ? '#fff' : i > 14 ? '#75f3ed' : accent;
+      ctx.globalAlpha = 0.45 + 0.4 * Math.sin(q * Math.PI);
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      for (let x = 0; x <= w + 3; x += 3) {
+        const phase = 6 * x / w + t;
+        let y = h * (0.5 + (q - 0.5) * 0.42 + 0.19 * Math.sin(phase + q * 4) + 0.12 * Math.sin(phase * 1.7 + q));
+        for (const pt of points.values()) {
+          const r = (pt.x - x) / (h * 0.38);
+          y += (pt.y - y + (q - 0.5) * h * 0.25) * 0.82 * Math.exp(-r * r);
+        }
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function animate(now) {
+    if (!motion.matches && now - last >= 33) {
+      draw(now / 1300);
+      last = now;
+    }
+    requestAnimationFrame(animate);
+  }
+
+  for (const type of ['pointerdown', 'pointermove', 'pointerleave', 'pointercancel', 'pointerup']) {
+    canvas.addEventListener(type, (e) => {
+      if (type === 'pointerdown' || type === 'pointermove') {
+        points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      } else points.delete(e.pointerId);
+      if (motion.matches) draw(0);
+    });
+  }
+  resize();
+  new ResizeObserver(resize).observe(canvas);
+  requestAnimationFrame(animate);
+</script>
+</body>
+</html>

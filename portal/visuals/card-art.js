@@ -3,6 +3,7 @@
 
 import { createAvatar, nameFor } from '../vendor/fuli-avatar.js';
 import { synth } from '../audio/micro-synth.js';
+import { LiveCover } from './live-cover.js';
 
 const TAU = Math.PI * 2;
 
@@ -1102,7 +1103,10 @@ export class CardArtDirector {
       (entries) => {
         for (const entry of entries) {
           const inst = this.instances.get(entry.target);
-          if (inst) inst.visible = entry.isIntersecting;
+          if (!inst) continue;
+          inst.visible = entry.isIntersecting;
+          if (inst.visible && !this.paused) inst.cover?.show();
+          else inst.cover?.hide();
         }
       },
       { rootMargin: '120px' }
@@ -1118,6 +1122,15 @@ export class CardArtDirector {
     );
     window.addEventListener('resize', () => this.measureAll(), { passive: true });
     window.addEventListener('scroll', () => this.refreshRects(), { passive: true });
+    document.addEventListener('visibilitychange', () => this.syncCovers());
+  }
+
+  syncCovers() {
+    this.paused = document.hidden || document.body.classList.contains('has-peek-open');
+    for (const inst of this.instances.values()) {
+      if (this.paused) inst.cover?.hide();
+      else if (inst.visible) inst.cover?.show();
+    }
   }
 
   readThemeColors() {
@@ -1138,7 +1151,7 @@ export class CardArtDirector {
   }
 
   mount(canvas, item) {
-    if (item.artKey === 'fuli-avatar-live') {
+    if (item.artKey === 'fuli-avatar-live' && !item.cover) {
       canvas.remove();
       const stageEl = item._stageEl;
       if (stageEl) mountLiveFuliAvatarStage(stageEl);
@@ -1156,7 +1169,8 @@ export class CardArtDirector {
       w: 300,
       h: 180,
       rect: { left: 0, top: 0, width: 300, height: 180 },
-      visible: true,
+      visible: false,
+      cover: item.cover ? new LiveCover(item._stageEl, item) : null,
       hoverTarget: 0,
       hover: 0,
       lx: 0.5,
@@ -1193,7 +1207,8 @@ export class CardArtDirector {
   }
 
   clear() {
-    for (const canvas of this.instances.keys()) {
+    for (const [canvas, state] of this.instances) {
+      state.cover?.hide();
       this.observer.unobserve(canvas);
     }
     this.instances.clear();
@@ -1231,7 +1246,7 @@ export class CardArtDirector {
       const { ink, inkFaint, surface, isDark } = this.themeColors;
 
       for (const state of this.instances.values()) {
-        if (!state.visible) continue;
+        if (!state.visible || state.cover?.ready || this.paused) continue;
         if (Math.abs(state.canvas.clientWidth - state.w) > 2 || Math.abs(state.canvas.clientHeight - state.h) > 2) {
           this.measureOne(state);
         }

@@ -1,4 +1,5 @@
 // Curated Swiss visual metadata, authentic product brand tokens/logos, & live GitHub Pages catalog merger.
+import { readCover } from './page-cover.js';
 
 export const PORTAL_OWNER = 'JevonsCode';
 export const PORTAL_REPO = 'JevonsCode.github.io';
@@ -322,18 +323,23 @@ export function mergePagesCatalog(manifestItems = [], liveGithubRepos = [], opti
 
   const normalized = [];
   for (const [slug, raw] of bySlug.entries()) {
+    if (!/^[a-z\d_.-]+$/i.test(slug) || /^\.+$/.test(slug)) continue;
     const curated = CURATED_STAGE_META[slug];
+    const cover = raw.cover?.version === 1 ? raw.cover : null;
     const seed = hashSeed(slug);
     const localSubpath = Boolean(curated?.localSubpath || raw.localSubpath);
     normalized.push({
       slug,
-      displayTitle: cleanDisplayTitle(slug, raw.pageTitle),
-      tag: curated?.tag || raw.tag || inferTagFromRepo(raw),
+      displayTitle: curated?.displayTitle || cover?.title || cleanDisplayTitle(slug, raw.pageTitle),
+      tag: curated?.tag || cover?.tag || raw.tag || inferTagFromRepo(raw),
+      cover,
       artKey: curated?.artKey || 'procedural',
       span: curated?.span || 'standard',
-      accent: curated?.accent || FALLBACK_ACCENTS[seed % FALLBACK_ACCENTS.length],
+      accent: curated?.accent || cover?.accent || FALLBACK_ACCENTS[seed % FALLBACK_ACCENTS.length],
       accentAlt: curated?.accentAlt || null,
-      blurb: PROJECT_BLURBS[slug] || (raw.description ? { zh: raw.description, en: raw.description } : null),
+      blurb: PROJECT_BLURBS[slug] || (cover?.zh || cover?.en
+        ? { zh: cover.zh || cover.en, en: cover.en || cover.zh }
+        : raw.description ? { zh: raw.description, en: raw.description } : null),
       hot: Boolean(curated?.hot),
       logo: curated?.logo || null,
       logoDark: curated?.logoDark || null,
@@ -424,18 +430,35 @@ export async function loadLivePagesCatalog({
     return null;
   };
 
-  // If manifest is already available and caller supports progressive updates, return immediately
-  // without blocking initial stage render on api.github.com latency.
-  if (manifestItems.length > 0 && typeof onRemoteUpdate === 'function') {
-    const initial = mergePagesCatalog(manifestItems, cachedRepos, { hostname });
-    if (!cachedRepos.length) {
-      fetchFreshGithubRepos().then((fresh) => {
-        if (Array.isArray(fresh) && fresh.length > 0) {
-          onRemoteUpdate(mergePagesCatalog(manifestItems, fresh, { hostname }));
-        }
-      });
+  // A newly published project can appear before the scheduled manifest build.
+  // Probe only new/changed repositories, never every card on every visit.
+  const withLiveCovers = async (repos) => {
+    const snapshot = new Map(manifestItems.map((item) => [item.slug, item.pushedAt]));
+    const items = mergePagesCatalog(manifestItems, repos, { hostname });
+    const extras = await Promise.all(items
+      .filter((item) => !item.localSubpath && (!snapshot.has(item.slug) ||
+        item.pushedAt > snapshot.get(item.slug)))
+      .map(async (item) => {
+        const source = await readCover(item.href, item.pushedAt, fetchImpl).catch(() => null);
+        return source && { ...item, cover: { ...source.meta, revision: item.pushedAt } };
+      }));
+    // Only merge the cover back into raw metadata. Keep custom names, dates
+    // and inferred categories in the same code path as scheduled discovery.
+    const updated = new Map(manifestItems.map((item) => [item.slug, item]));
+    for (const entry of extras) {
+      if (!entry) continue;
+      const { slug, cover } = entry;
+      updated.set(slug, { ...updated.get(slug), slug, cover });
     }
-    return initial;
+    return mergePagesCatalog([...updated.values()], repos, { hostname });
+  };
+
+  if (manifestItems.length > 0 && typeof onRemoteUpdate === 'function') {
+    const live = cachedRepos.length ? Promise.resolve(cachedRepos) : fetchFreshGithubRepos();
+    live.then(async (fresh) => {
+      if (fresh?.length) onRemoteUpdate(await withLiveCovers(fresh));
+    });
+    return mergePagesCatalog(manifestItems, [], { hostname });
   }
 
   let liveRepos = cachedRepos;
@@ -443,5 +466,5 @@ export async function loadLivePagesCatalog({
     liveRepos = (await fetchFreshGithubRepos()) || [];
   }
 
-  return mergePagesCatalog(manifestItems, liveRepos, { hostname });
+  return withLiveCovers(liveRepos);
 }

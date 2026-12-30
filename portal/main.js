@@ -1,11 +1,11 @@
 // Portal composition root: wires catalog, 3 kinetic stage modes (GRID / ORBIT / RUNWAY), dual Website + GitHub links, Eclipse theme, Peek & Spotlight.
 
-import { DISPLAY_DOMAIN, loadLivePagesCatalog } from './data/pages-catalog.js';
+import { DISPLAY_DOMAIN, loadLivePagesCatalog } from './data/pages-catalog.js?v=2';
 import { synth } from './audio/micro-synth.js';
-import { CardArtDirector } from './visuals/card-art.js';
+import { CardArtDirector } from './visuals/card-art.js?v=2';
 import { SwissFieldCanvas } from './visuals/field-canvas.js';
 import { SwissReticleCursor, bindCardTiltAndScramble } from './interactions/cursor-and-tilt.js';
-import { EasterEggController } from './interactions/easter-eggs.js';
+import { EasterEggController } from './interactions/easter-eggs.js?v=2';
 import { mountCyberLoader } from './stage/cyber-loader.js';
 import { startCyberSignalGlitchLoop } from './stage/signal-glitch.js';
 import {
@@ -16,7 +16,7 @@ import {
   onLangChange,
   applyStaticTranslations,
   renderBrandGloss,
-} from './i18n/locale.js';
+} from './i18n/locale.js?v=2';
 
 const THEME_STORAGE_KEY = 'ydys.theme.v1';
 
@@ -24,7 +24,7 @@ const GITHUB_ICON_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8
 
 const state = {
   allItems: [],
-  activeTag: 'ALL',
+  activeTag: location.hash.toLowerCase() === '#play' ? 'PLAY' : 'ALL',
   stageMode: 'grid', // 'grid' | 'orbit' | 'runway'
   vaultUnlocked: false,
   hoveredItem: null,
@@ -40,11 +40,13 @@ let field = null;
 let eggs = null;
 
 function visibleItems() {
-  return state.allItems.filter((item) => {
+  const items = state.allItems.filter((item) => {
     if (item.vault && !state.vaultUnlocked) return false;
     if (state.activeTag === 'ALL') return !item.vault || state.activeTag === 'VAULT';
     return item.tag === state.activeTag;
   });
+  if (state.activeTag === 'PLAY') items.sort((a, b) => Number(!!b.cover) - Number(!!a.cover));
+  return items;
 }
 
 function animateCounter(targetValue) {
@@ -99,6 +101,9 @@ function renderFilterPills() {
     btn.addEventListener('click', () => {
       synth.playClick();
       state.activeTag = tag;
+      if (tag === 'PLAY' || location.hash.toLowerCase() === '#play') {
+        history.replaceState(null, '', location.pathname + location.search + (tag === 'PLAY' ? '#play' : ''));
+      }
       renderFilterPills();
       renderStage();
     });
@@ -117,10 +122,14 @@ function createCardElement(item, visualIdx, { forOrbit = false } = {}) {
   article.style.animationDelay = `${Math.min(visualIdx * 32, 360)}ms`;
 
   const blurb = escapeHtml(pickText(item.blurb));
+  const title = escapeHtml(item.displayTitle);
+  const preview = `<button type="button" class="${item.cover ? 'cover-peek' : 'card-hit-link'}" aria-label="${t('peekTitle')} ${title}" data-cursor="${t('peekCursor')}">${item.cover ? t('peekCursor') : ''}</button>`;
+  if (item.cover) article.classList.add('has-cover');
   article.innerHTML = `
     <div class="card-top">
-      <span class="card-index">${String(visualIdx + 1).padStart(2, '0')} // ${item.stamp}</span>
+      <span class="card-index">${String(visualIdx + 1).padStart(2, '0')} // ${item.cover ? `<span class="cover-hint">${t('touchCover')}</span>` : item.stamp}</span>
       <span class="card-top-right">
+        ${item.cover ? preview : ''}
         ${renderHotBadgeHtml(item)}
         ${renderBrandBadgeHtml(item)}
         <span class="card-tag">${t(`tag_${item.tag}`)}</span>
@@ -128,13 +137,13 @@ function createCardElement(item, visualIdx, { forOrbit = false } = {}) {
     </div>
     <div class="card-stage">
       <canvas class="card-canvas" aria-hidden="true"></canvas>
-      <button type="button" class="card-hit-link" aria-label="${t('peekTitle')} ${item.displayTitle}" data-cursor="${t('peekCursor')}"></button>
-      ${blurb ? `<div class="card-blurb" aria-hidden="true">${blurb}</div>` : ''}
+      ${item.cover ? '' : preview}
+      ${blurb && !item.cover ? `<div class="card-blurb" aria-hidden="true">${blurb}</div>` : ''}
     </div>
     <div class="card-bottom">
       <div class="card-identity">
-        <h2 class="card-title">${item.displayTitle}</h2>
-        <span class="card-route">${DISPLAY_DOMAIN}${item.routeLabel}</span>
+        <h2 class="card-title">${title}</h2>
+        <span class="card-route">${item.cover && blurb ? blurb : DISPLAY_DOMAIN + item.routeLabel}</span>
       </div>
       ${renderLinkActionsHtml(item)}
     </div>
@@ -168,9 +177,11 @@ function renderHotBadgeHtml(item) {
 }
 
 function renderLinkActionsHtml(item) {
+  const play = item.cover && item.tag === 'PLAY';
+  const label = t(play ? 'play' : 'site');
   return `
     <div class="card-actions">
-      <a class="icon-chip is-site" href="${item.href}" target="_blank" rel="noopener" title="${t('siteTitle')}" data-cursor="${t('siteCursor')}">${t('site')}</a>
+      <a class="icon-chip is-site" href="${item.href}" target="_blank" rel="noopener" title="${play ? label : t('siteTitle')}" data-cursor="${label}">${label}</a>
       <a class="icon-chip" href="${item.repoUrl}" target="_blank" rel="noopener" title="${t('githubTitle')}" data-cursor="${t('githubCursor')}">${GITHUB_ICON_SVG}<span>GitHub</span></a>
     </div>
   `;
@@ -276,7 +287,7 @@ function renderRunwayStage(container, items) {
         <span>${String(idx + 1).padStart(2, '0')}</span>
         ${renderBrandBadgeHtml(item)}
       </span>
-      <span class="runway-name">${item.displayTitle}${renderHotBadgeHtml(item)}</span>
+      <span class="runway-name">${escapeHtml(item.displayTitle)}${renderHotBadgeHtml(item)}</span>
       <span class="runway-meta">
         <span class="runway-route">${t(`tag_${item.tag}`)} · ${DISPLAY_DOMAIN}${item.routeLabel}</span>
         ${blurb ? `<span class="runway-blurb">${blurb}</span>` : ''}
@@ -348,6 +359,7 @@ function openPeek(item) {
   if (!backdrop || !frame) return;
 
   document.body.classList.add('has-peek-open');
+  artDirector.syncCovers();
   const ring = document.getElementById('swiss-cursor-ring');
   const label = document.getElementById('swiss-cursor-label');
   ring?.classList.remove('is-engaged');
@@ -384,6 +396,7 @@ function closePeek() {
   stopPeekCyber();
   if (loadingEl) loadingEl.hidden = true;
   document.body.classList.remove('has-peek-open');
+  artDirector.syncCovers();
   if (frame) frame.src = 'about:blank';
 }
 
@@ -432,7 +445,7 @@ function renderSpotlightResults(query) {
       <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">
         <strong>${item.indexCode}</strong>
         ${renderBrandBadgeHtml(item)}
-        <span>${item.displayTitle}</span>
+        <span>${escapeHtml(item.displayTitle)}</span>
         ${renderHotBadgeHtml(item)}
       </span>
       ${renderLinkActionsHtml(item)}
@@ -755,15 +768,14 @@ async function bootstrap() {
     });
   });
 
+  let latestCatalog = null;
   const catalogPromise = loadLivePagesCatalog({
     onRemoteUpdate: (updatedItems) => {
-      if (updatedItems.length !== state.allItems.length) {
-        state.allItems = updatedItems;
-        renderFilterPills();
-        renderStage();
-      } else {
-        state.allItems = updatedItems;
-      }
+      latestCatalog = updatedItems;
+      if (!state.allItems.length || JSON.stringify(updatedItems) === JSON.stringify(state.allItems)) return;
+      state.allItems = updatedItems;
+      renderFilterPills();
+      renderStage();
     },
   });
 
@@ -795,7 +807,7 @@ async function bootstrap() {
   }
   stageCyber?.stop();
 
-  state.allItems = items;
+  state.allItems = latestCatalog || items;
   renderFilterPills();
   renderStage();
   startCyberSignalGlitchLoop({ minMs: 20000, maxMs: 44000 });

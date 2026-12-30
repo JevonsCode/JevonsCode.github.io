@@ -1,7 +1,7 @@
 {
   "owner": "JevonsCode",
   "domain": "有点.意思.com",
-  "syncedAt": "2026-12-30T06:23:13.334Z",
+  "syncedAt": "2026-12-30T08:05:33.524Z",
   "count": 27,
   "items": [
     {
@@ -36,9 +36,18 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-12-27T03:43:09Z",
+      "pushedAt": "2026-12-30T08:01:41Z",
       "repoUrl": "https://github.com/JevonsCode/afterbonk",
-      "localSubpath": false
+      "localSubpath": false,
+      "cover": {
+        "version": 1,
+        "title": "砰！倒带",
+        "zh": "一拳拆塔，倒带再来",
+        "en": "Smash, rewind, repeat",
+        "tag": "PLAY",
+        "accent": "#F2512A",
+        "revision": "d99d2edfffe97cd1"
+      }
     },
     {
       "slug": "astron-solar-system",
@@ -60,9 +69,18 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-12-26T18:45:49Z",
+      "pushedAt": "2026-12-30T08:01:47Z",
       "repoUrl": "https://github.com/JevonsCode/bobogarden",
-      "localSubpath": false
+      "localSubpath": false,
+      "cover": {
+        "version": 1,
+        "title": "啵啵水庭",
+        "zh": "划过果冻，溅起水花",
+        "en": "Pop the jellies",
+        "tag": "PLAY",
+        "accent": "#058577",
+        "revision": "3564d347b22f0533"
+      }
     },
     {
       "slug": "check-version",
@@ -84,9 +102,18 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-12-27T08:31:19Z",
+      "pushedAt": "2026-12-30T08:01:34Z",
       "repoUrl": "https://github.com/JevonsCode/clockout-club",
-      "localSubpath": false
+      "localSubpath": false,
+      "cover": {
+        "version": 1,
+        "title": "下班拳馆",
+        "zh": "左右开弓，打飞烦心事",
+        "en": "Knock out the stress",
+        "tag": "PLAY",
+        "accent": "#FF5035",
+        "revision": "09b3fa22a4cd8dc6"
+      }
     },
     {
       "slug": "dingdong-voices",
@@ -108,7 +135,7 @@
       "language": "Dart",
       "topics": [],
       "stars": 6,
-      "pushedAt": "2026-12-30T06:01:32Z",
+      "pushedAt": "2026-12-30T07:05:23Z",
       "repoUrl": "https://github.com/JevonsCode/DingDongBuddy",
       "localSubpath": false
     },
@@ -178,9 +205,18 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-12-27T08:14:31Z",
+      "pushedAt": "2026-12-30T08:01:37Z",
       "repoUrl": "https://github.com/JevonsCode/grainspin",
-      "localSubpath": false
+      "localSubpath": false,
+      "cover": {
+        "version": 1,
+        "title": "木旋社",
+        "zh": "轻轻下刀，旋木成器",
+        "en": "Turn wood into art",
+        "tag": "PLAY",
+        "accent": "#147962",
+        "revision": "c59b9156983734b8"
+      }
     },
     {
       "slug": "image2base64",
@@ -343,9 +379,18 @@
       "language": "JavaScript",
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-12-26T19:30:41Z",
+      "pushedAt": "2026-12-30T08:01:44Z",
       "repoUrl": "https://github.com/JevonsCode/whaleweave",
-      "localSubpath": false
+      "localSubpath": false,
+      "cover": {
+        "version": 1,
+        "title": "鲸织星海",
+        "zh": "画一道光，带鲸追星",
+        "en": "Draw a starlit trail",
+        "tag": "PLAY",
+        "accent": "#2773D5",
+        "revision": "e6f902397fc9e9c2"
+      }
     }
   ]
 }

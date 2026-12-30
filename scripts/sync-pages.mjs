@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Syncs all live GitHub Pages repositories of JevonsCode + verified root subpaths into portal/data/pages-manifest.json.
 
-import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PORTAL_OWNER, PORTAL_REPO, ORIGIN_PUNYCODE } from '../portal/data/pages-catalog.js';
+import { MAX_COVER_BYTES, readCover } from '../portal/data/page-cover.js';
 
 const ROOT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MANIFEST_PATH = resolve(ROOT_DIR, 'portal/data/pages-manifest.json');
@@ -13,11 +15,8 @@ const LOCAL_SUBPATHS = ['jianxiang', 'postmessagetest'];
 
 async function fetchPageTitle(url) {
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 7000);
-    const resp = await fetch(url, { signal: controller.signal });
-    clearTimeout(timer);
-    if (!resp.ok) return { reachable: false, pageTitle: '' };
+    const resp = await fetch(url, { signal: AbortSignal.timeout(7000) });
+    if (!resp.ok) return { reachable: false, gone: [404, 410].includes(resp.status) };
     const html = await resp.text();
     const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     const pageTitle = match ? match[1].replace(/\s+/g, ' ').trim() : '';
@@ -56,10 +55,14 @@ async function fetchGithubPagesRepos() {
 
 async function main() {
   const pagesRepos = await fetchGithubPagesRepos();
+  const previous = existsSync(MANIFEST_PATH)
+    ? JSON.parse(await readFile(MANIFEST_PATH, 'utf8')).items : [];
+  const prior = new Map(previous.map((item) => [item.slug, item]));
 
   const repoEntries = await Promise.all(
     pagesRepos.map(async (repo) => {
       const probe = await fetchPageTitle(`${ORIGIN_PUNYCODE}/${repo.name}/`);
+      if (!probe.reachable && !probe.gone && prior.has(repo.name)) return { ...prior.get(repo.name) };
       return {
         slug: repo.name,
         pageTitle: probe.pageTitle,
@@ -96,6 +99,30 @@ async function main() {
     a.slug.localeCompare(b.slug)
   );
 
+  // Keep one slow site from blocking the others. Disconnects retain the last
+  // known cover. An intentional 404 or missing opt-in removes only the cover.
+  for (let i = 0; i < items.length; i += 6) {
+    await Promise.all(items.slice(i, i + 6).map(async (item) => {
+      const old = prior.get(item.slug)?.cover;
+      try {
+        const source = await readCover(`${ORIGIN_PUNYCODE}/${item.slug}/`, 'sync');
+        delete item.cover;
+        if (source) {
+          const bytes = Buffer.byteLength(source.html);
+          if (bytes > MAX_COVER_BYTES * 0.875) console.warn(`Large cover for ${item.slug}: ${bytes} bytes`);
+          const revision = createHash('sha256').update(source.html).digest('hex').slice(0, 16);
+          item.cover = { ...source.meta, revision };
+        }
+      } catch (err) {
+        if (old) item.cover = old;
+        console.warn(`Cover unavailable for ${item.slug} (${err.message})`);
+      }
+    }));
+  }
+  if (JSON.stringify(items) === JSON.stringify(previous)) {
+    console.log('Pages and covers unchanged.');
+    return;
+  }
   await mkdir(dirname(MANIFEST_PATH), { recursive: true });
   await writeFile(
     MANIFEST_PATH,
