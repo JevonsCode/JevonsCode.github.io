@@ -1,8 +1,8 @@
 {
   "owner": "JevonsCode",
   "domain": "有点.意思.com",
-  "syncedAt": "2027-01-01T19:51:08.313Z",
-  "count": 29,
+  "syncedAt": "2027-01-01T23:02:35.095Z",
+  "count": 30,
   "items": [
     {
       "slug": "__temporary__",
@@ -432,6 +432,27 @@
         "tag": "PLAY",
         "accent": "#2773D5",
         "revision": "e6f902397fc9e9c2"
+      }
+    },
+    {
+      "slug": "zhaoyexing",
+      "pageTitle": "照夜行 · 鸣冤桥",
+      "reachable": true,
+      "description": "照夜行 · 鸣冤桥 | 原创 3D 武侠动作序章",
+      "language": "JavaScript",
+      "topics": [],
+      "stars": 0,
+      "pushedAt": "2027-01-01T23:01:29Z",
+      "repoUrl": "https://github.com/JevonsCode/zhaoyexing",
+      "localSubpath": false,
+      "cover": {
+        "version": 1,
+        "title": "照夜行",
+        "zh": "雨夜江湖 · 鸣冤桥",
+        "en": "A blade in the rain",
+        "tag": "PLAY",
+        "accent": "#BF4539",
+        "revision": "11c48ef6f3178041"
       }
     }
   ]
