@@ -1,8 +1,8 @@
 {
   "owner": "JevonsCode",
   "domain": "有点.意思.com",
-  "syncedAt": "2027-01-01T06:52:43.719Z",
-  "count": 28,
+  "syncedAt": "2027-01-01T19:51:08.313Z",
+  "count": 29,
   "items": [
     {
       "slug": "__temporary__",
@@ -135,7 +135,7 @@
       "language": "Dart",
       "topics": [],
       "stars": 6,
-      "pushedAt": "2026-12-31T11:04:25Z",
+      "pushedAt": "2027-01-01T16:19:11Z",
       "repoUrl": "https://github.com/JevonsCode/DingDongBuddy",
       "localSubpath": false
     },
@@ -169,7 +169,7 @@
         "mcp"
       ],
       "stars": 11,
-      "pushedAt": "2026-12-31T08:33:04Z",
+      "pushedAt": "2027-01-01T08:53:01Z",
       "repoUrl": "https://github.com/JevonsCode/fuli",
       "localSubpath": false
     },
@@ -334,6 +334,27 @@
       "pushedAt": "2026-10-08T20:47:01Z",
       "repoUrl": "https://github.com/JevonsCode/JevonsCode.github.io/tree/master/postmessagetest",
       "localSubpath": true
+    },
+    {
+      "slug": "tidepost",
+      "pageTitle": "潮汐邮差 · TIDEPOST",
+      "reachable": true,
+      "description": "潮汐邮差 · 一只海獭，六座岛，48 封信。原创 3D 搜打撤冒险，手机与电脑均可玩。",
+      "language": "JavaScript",
+      "topics": [],
+      "stars": 0,
+      "pushedAt": "2027-01-01T16:21:16Z",
+      "repoUrl": "https://github.com/JevonsCode/tidepost",
+      "localSubpath": false,
+      "cover": {
+        "version": 1,
+        "title": "潮汐邮差",
+        "zh": "小海獭的海岛突围",
+        "en": "Otter on the tide",
+        "tag": "PLAY",
+        "accent": "#0FC6BE",
+        "revision": "c6d4a99c57102c74"
+      }
     },
     {
       "slug": "tools",
