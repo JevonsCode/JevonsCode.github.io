@@ -5,7 +5,7 @@ import { synth } from './audio/micro-synth.js';
 import { CardArtDirector } from './visuals/card-art.js?v=2';
 import { SwissFieldCanvas } from './visuals/field-canvas.js';
 import { SwissReticleCursor, bindCardTiltAndScramble } from './interactions/cursor-and-tilt.js';
-import { EasterEggController } from './interactions/easter-eggs.js?v=2';
+import { EasterEggController } from './interactions/easter-eggs.js?v=3';
 import { mountCyberLoader } from './stage/cyber-loader.js';
 import { startCyberSignalGlitchLoop } from './stage/signal-glitch.js';
 import {
@@ -16,7 +16,7 @@ import {
   onLangChange,
   applyStaticTranslations,
   renderBrandGloss,
-} from './i18n/locale.js?v=2';
+} from './i18n/locale.js?v=3';
 
 const THEME_STORAGE_KEY = 'ydys.theme.v1';
 

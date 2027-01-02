@@ -2,7 +2,7 @@
 
 import { synth } from '../audio/micro-synth.js';
 import { scrambleText } from './cursor-and-tilt.js';
-import { currentLang, PREFIX_VARIANTS } from '../i18n/locale.js?v=2';
+import { currentLang, PREFIX_VARIANTS } from '../i18n/locale.js?v=3';
 
 export const EGG_REGISTRY = [
   { id: 'pinball', code: '01', glyph: '●', hint: '弹', hintEn: 'PULL', label: 'PINBALL' },

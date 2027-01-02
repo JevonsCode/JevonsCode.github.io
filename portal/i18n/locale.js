@@ -45,7 +45,7 @@ const STRINGS = {
     tag_AI: 'AI',
     tag_3D: '3D',
     tag_STUDIO: '创作',
-    tag_PLAY: '好玩',
+    tag_PLAY: '游戏',
     tag_TOOL: '工具',
     tag_VAULT: '⚿ 密室',
   },

@@ -113,6 +113,7 @@ test('locale and prefix variants provide expected wordplay options', async () =>
   assert.ok(PREFIX_VARIANTS.some((p) => p.prefix === '差点'));
   assert.ok(PREFIX_VARIANTS.some((p) => p.prefix === '意思'));
   assert.equal(t('site'), '官网 ↗');
+  assert.equal(t('tag_PLAY'), '游戏');
 });
 
 test('07 3d-solar-system is standard span and 08 astron-solar-system is wide 3D solar system', () => {
